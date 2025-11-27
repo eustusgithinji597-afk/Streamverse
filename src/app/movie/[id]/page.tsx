@@ -1,0 +1,93 @@
+import { getMovieDetails } from "@/lib/tmdb";
+import Image from "next/image";
+import { notFound } from "next/navigation";
+import { Star, Clock, Calendar, Heart, PlusCircle } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+
+export default async function MovieDetailPage({
+  params,
+}: {
+  params: { id: string };
+}) {
+  const movie = await getMovieDetails(params.id).catch(() => notFound());
+
+  return (
+    <div className="pb-12">
+      <div className="relative h-[40vh] w-full md:h-[50vh]">
+        {movie.backdrop_path && (
+          <Image
+            src={`https://image.tmdb.org/t/p/original${movie.backdrop_path}`}
+            alt={movie.title}
+            fill
+            className="object-cover object-top"
+            priority
+            data-ai-hint="movie backdrop"
+          />
+        )}
+        <div className="absolute inset-0 bg-gradient-to-t from-background via-background/80 to-transparent" />
+      </div>
+
+      <div className="container -mt-24 max-w-screen-xl md:-mt-32">
+        <div className="relative flex flex-col items-center gap-8 md:flex-row md:items-end">
+          <div className="relative aspect-[2/3] w-48 shrink-0 overflow-hidden rounded-lg shadow-2xl md:w-64">
+            {movie.poster_path && (
+              <Image
+                src={`https://image.tmdb.org/t/p/w500${movie.poster_path}`}
+                alt={movie.title}
+                fill
+                className="object-cover"
+                data-ai-hint="movie poster"
+              />
+            )}
+          </div>
+          <div className="flex flex-col gap-4 py-4 text-center md:text-left">
+            <h1 className="text-3xl font-bold md:text-5xl">{movie.title}</h1>
+            <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-muted-foreground md:justify-start">
+              <div className="flex items-center gap-2">
+                <Star className="h-5 w-5 text-yellow-400 fill-yellow-400" />
+                <span className="font-semibold text-foreground">
+                  {movie.vote_average.toFixed(1)}
+                </span>
+              </div>
+              <span className="hidden md:block">|</span>
+              <div className="flex items-center gap-2">
+                <Clock className="h-5 w-5" />
+                <span>{movie.runtime} min</span>
+              </div>
+              <span className="hidden md:block">|</span>
+              <div className="flex items-center gap-2">
+                <Calendar className="h-5 w-5" />
+                <span>{new Date(movie.release_date).getFullYear()}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="mt-8 space-y-8">
+            <div className="flex flex-wrap gap-2">
+              {movie.genres.map((genre) => (
+                <Badge key={genre.id} variant="outline">
+                  {genre.name}
+                </Badge>
+              ))}
+            </div>
+            
+            <div className="max-w-3xl space-y-4">
+                <h2 className="text-2xl font-semibold">Overview</h2>
+                <p className="leading-relaxed text-muted-foreground">{movie.overview}</p>
+            </div>
+
+            <div className="flex items-center gap-4 pt-4">
+              <Button size="lg">
+                <Heart className="mr-2 h-5 w-5" /> Add to Favorites
+              </Button>
+              <Button size="lg" variant="outline">
+                <PlusCircle className="mr-2 h-5 w-5" /> Add to Watchlist
+              </Button>
+            </div>
+        </div>
+      </div>
+    </div>
+  );
+}
