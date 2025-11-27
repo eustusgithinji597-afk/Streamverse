@@ -7,15 +7,15 @@ import type {
 } from "./types";
 import { cacheTmdbApiResponse } from "@/ai/flows/cache-tmdb-api-response";
 
-const API_KEY = process.env.TMDB_API_KEY;
+const API_KEY = process.env.NEXT_PUBLIC_TMDB_API_KEY;
 const BASE_URL = "https://api.themoviedb.org/3";
 
 async function fetchFromTmdb<T>(
   endpoint: string,
   params: Record<string, string> = {}
 ): Promise<T> {
-  if (!API_KEY) {
-    throw new Error("TMDB_API_KEY is not defined in environment variables.");
+  if (!API_KEY || API_KEY === "your_tmdb_api_key_here") {
+    throw new Error("TMDB_API_KEY is not defined or is set to the placeholder value in environment variables. Please get a key from https://www.themoviedb.org/documentation/api and add it to your .env file.");
   }
   const url = new URL(`${BASE_URL}${endpoint}`);
   url.searchParams.append("api_key", API_KEY);
@@ -25,17 +25,22 @@ async function fetchFromTmdb<T>(
 
   try {
     const response = await fetch(url.toString(), {
-      // Use Next.js caching for API responses
-      next: { revalidate: 3600 }, // Cache for 1 hour
+      next: { revalidate: 3600 }, 
     });
+
     if (!response.ok) {
-      const errorData = await response.json();
+      let errorData;
+      try {
+        errorData = await response.json();
+      } catch (e) {
+        errorData = { status_message: response.statusText };
+      }
       console.error("TMDB API Error:", errorData);
-      throw new Error(`TMDB API error! status: ${response.status}`);
+      throw new Error(`TMDB API error: ${errorData.status_message || `status: ${response.status}`}`);
     }
+    
     const data = await response.json();
 
-    // Asynchronously call the GenAI flow to simulate caching without blocking the response
     cacheTmdbApiResponse({
       endpoint,
       params,
@@ -45,15 +50,13 @@ async function fetchFromTmdb<T>(
     return data as T;
   } catch (error) {
     console.error("Error fetching from TMDB:", error);
-    // In case of a fetch error, we might want to return a default/empty state
-    // For now, we re-throw to let the caller handle it (e.g., with a notFound() page)
     throw error;
   }
 }
 
 export async function getTrending(
   mediaType: "movie" | "tv" = "movie",
-  timeWindow: "day" | "week" = "day"
+  timeWindow: "day" | "week" = "week"
 ): Promise<PaginatedResponse<Movie | TVShow>> {
   return fetchFromTmdb(`/trending/${mediaType}/${timeWindow}`);
 }
