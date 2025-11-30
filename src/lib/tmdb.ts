@@ -8,17 +8,16 @@ import type {
 } from "./types";
 
 const BASE_URL = "https://api.themoviedb.org/3";
-const API_KEY = process.env.NEXT_PUBLIC_TMDB_API_KEY;
+const API_KEY = process.env.TMDB_API_KEY;
 
 async function fetchFromTmdb<T>(
   endpoint: string,
   params: Record<string, string> = {},
-  revalidate = 3600 // Default to 1 hour
+  revalidate = 3600
 ): Promise<T> {
-
-  if (!API_KEY) {
+  if (!API_KEY || API_KEY === 'YOUR_TMDB_API_KEY_HERE') {
     throw new Error(
-      "TMDB_API_KEY is not defined in environment variables. Please get a key from https://www.themoviedb.org/documentation/api and add it to your .env file."
+      "TMDB_API_KEY is not defined or is set to the placeholder value in environment variables. Please get a key from https://www.themoviedb.org/documentation/api and add it to your .env file."
     );
   }
 
@@ -37,12 +36,15 @@ async function fetchFromTmdb<T>(
       let errorData;
       try {
         errorData = await response.json();
-      } catch (e) {
+      } catch {
         errorData = { status_message: response.statusText };
       }
+
       console.error("TMDB API Error:", errorData);
       throw new Error(
-        `TMDB API error: ${errorData.status_message || `status: ${response.status}`}`
+        `TMDB API error: ${
+          errorData.status_message || `status: ${response.status}`
+        }`
       );
     }
 
@@ -87,11 +89,12 @@ export async function searchMoviesAndTv(
   const data = await fetchFromTmdb<PaginatedResponse<MediaItem>>(
     "/search/multi",
     { query },
-    43200 // Cache for 12 hours
+    43200
   );
-  // Filter out people from search results
+
   data.results = data.results.filter(
     (item) => item.media_type === "movie" || item.media_type === "tv"
   );
+
   return data;
 }
