@@ -6,9 +6,7 @@ import type {
   TVShowDetails,
   MediaItem,
 } from "./types";
-import { cacheTmdbApiResponse } from "@/ai/flows/cache-tmdb-api-response";
 
-const API_KEY = process.env.NEXT_PUBLIC_TMDB_API_KEY;
 const BASE_URL = "https://api.themoviedb.org/3";
 
 async function fetchFromTmdb<T>(
@@ -16,8 +14,12 @@ async function fetchFromTmdb<T>(
   params: Record<string, string> = {},
   revalidate = 3600 // Default to 1 hour
 ): Promise<T> {
+  const API_KEY = process.env.TMDB_API_KEY;
+
   if (!API_KEY || API_KEY === "your_tmdb_api_key_here") {
-    throw new Error("TMDB_API_KEY is not defined or is set to the placeholder value in environment variables. Please get a key from https://www.themoviedb.org/documentation/api and add it to your .env file.");
+    throw new Error(
+      "TMDB_API_KEY is not defined or is set to the placeholder value in environment variables. Please get a key from https://www.themoviedb.org/documentation/api and add it to your .env file."
+    );
   }
   const url = new URL(`${BASE_URL}${endpoint}`);
   url.searchParams.append("api_key", API_KEY);
@@ -27,7 +29,7 @@ async function fetchFromTmdb<T>(
 
   try {
     const response = await fetch(url.toString(), {
-      next: { revalidate }, 
+      next: { revalidate },
     });
 
     if (!response.ok) {
@@ -38,9 +40,11 @@ async function fetchFromTmdb<T>(
         errorData = { status_message: response.statusText };
       }
       console.error("TMDB API Error:", errorData);
-      throw new Error(`TMDB API error: ${errorData.status_message || `status: ${response.status}`}`);
+      throw new Error(
+        `TMDB API error: ${errorData.status_message || `status: ${response.status}`}`
+      );
     }
-    
+
     const data = await response.json();
 
     return data as T;
@@ -77,13 +81,17 @@ export async function getTvShowDetails(id: string): Promise<TVShowDetails> {
   return fetchFromTmdb(`/tv/${id}`);
 }
 
-export async function searchMoviesAndTv(query: string): Promise<PaginatedResponse<MediaItem>> {
+export async function searchMoviesAndTv(
+  query: string
+): Promise<PaginatedResponse<MediaItem>> {
   const data = await fetchFromTmdb<PaginatedResponse<MediaItem>>(
     "/search/multi",
     { query },
     43200 // Cache for 12 hours
   );
   // Filter out people from search results
-  data.results = data.results.filter(item => item.media_type === 'movie' || item.media_type === 'tv');
+  data.results = data.results.filter(
+    (item) => item.media_type === "movie" || item.media_type === "tv"
+  );
   return data;
 }
