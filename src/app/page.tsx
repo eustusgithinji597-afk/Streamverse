@@ -1,3 +1,4 @@
+
 import { HeroSection } from "@/components/movie/hero-section";
 import { MovieCarousel } from "@/components/movie/movie-carousel";
 import {
@@ -7,8 +8,26 @@ import {
   getPopularTvShows,
 } from "@/lib/tmdb";
 import type { Movie } from "@/lib/types";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Terminal } from "lucide-react";
 
 export default async function Home() {
+  // Check for TMDB API Key
+  if (!process.env.NEXT_PUBLIC_TMDB_API_KEY || process.env.NEXT_PUBLIC_TMDB_API_KEY === 'YOUR_TMDB_API_KEY_HERE') {
+    return (
+      <div className="container max-w-screen-2xl py-8">
+        <Alert variant="destructive">
+          <Terminal className="h-4 w-4" />
+          <AlertTitle>TMDB API Key Missing</AlertTitle>
+          <AlertDescription>
+            <p>The application is missing the API key for The Movie Database (TMDB).</p>
+            <p className="mt-2">Please obtain a free API key from <a href="https://www.themoviedb.org/signup" target="_blank" rel="noopener noreferrer" className="underline font-semibold">themoviedb.org</a>, then add it to your <strong>.env</strong> file as <code>NEXT_PUBLIC_TMDB_API_KEY</code>.</p>
+          </AlertDescription>
+        </Alert>
+      </div>
+    );
+  }
+
   // Fetch all data in parallel for performance
   const [trendingMovies, popularMovies, topRatedMovies, popularTvShows] =
     await Promise.all([
