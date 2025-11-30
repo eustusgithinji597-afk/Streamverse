@@ -89,6 +89,10 @@ export default function AuthForm({ mode }: AuthFormProps) {
           displayName: user.email?.split("@")[0],
           photoURL: null,
           createdAt: serverTimestamp(),
+          preferences: {
+            theme: "dark",
+            language: "en",
+          },
         });
       } else {
         await signInWithEmailAndPassword(auth, email, password);
@@ -125,6 +129,10 @@ export default function AuthForm({ mode }: AuthFormProps) {
           displayName: user.displayName,
           photoURL: user.photoURL,
           createdAt: serverTimestamp(),
+          preferences: {
+            theme: "dark",
+            language: "en",
+          },
         });
       }
 
