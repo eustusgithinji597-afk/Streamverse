@@ -121,22 +121,19 @@ export default function AuthForm({ mode }: AuthFormProps) {
       const result = await signInWithPopup(auth, provider);
       const user = result.user;
 
-      const userDocRef = doc(db, "users", user.uid);
-      const userDoc = await getDoc(userDocRef);
-
-      if (!userDoc.exists()) {
-        await setDoc(userDocRef, {
-          uid: user.uid,
-          email: user.email,
-          displayName: user.displayName,
-          photoURL: user.photoURL,
-          createdAt: serverTimestamp(),
-          preferences: {
-            theme: "dark",
-            language: "en",
-          },
-        });
-      }
+      // This will create the user document if it doesn't exist,
+      // or update it if it does. This is a more robust approach.
+      await setDoc(doc(db, "users", user.uid), {
+        uid: user.uid,
+        email: user.email,
+        displayName: user.displayName,
+        photoURL: user.photoURL,
+        createdAt: serverTimestamp(),
+        preferences: {
+          theme: "dark",
+          language: "en",
+        },
+      }, { merge: true }); // Use merge to avoid overwriting existing fields unnecessarily
 
       router.push("/");
       toast({
