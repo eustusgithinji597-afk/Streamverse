@@ -41,12 +41,6 @@ async function fetchFromTmdb<T>(
     
     const data = await response.json();
 
-    cacheTmdbApiResponse({
-      endpoint,
-      params,
-      response: data,
-    }).catch(console.error);
-
     return data as T;
   } catch (error) {
     console.error("Error fetching from TMDB:", error);
