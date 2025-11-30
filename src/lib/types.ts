@@ -7,6 +7,7 @@ export interface Movie {
   release_date: string;
   vote_average: number;
   genre_ids: number[];
+  media_type: 'movie';
 }
 
 export interface TVShow {
@@ -18,7 +19,10 @@ export interface TVShow {
   first_air_date: string;
   vote_average: number;
   genre_ids: number[];
+  media_type: 'tv';
 }
+
+export type MediaItem = Movie | TVShow;
 
 export interface PaginatedResponse<T> {
   page: number;
