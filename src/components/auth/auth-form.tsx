@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from "react";
@@ -83,7 +84,8 @@ export default function AuthForm({ mode }: AuthFormProps) {
           password
         );
         const user = userCredential.user;
-        await setDoc(doc(db, "users", user.uid), {
+        const userDocRef = doc(db, "users", user.uid);
+        await setDoc(userDocRef, {
           uid: user.uid,
           email: user.email,
           displayName: user.email?.split("@")[0],
@@ -122,6 +124,7 @@ export default function AuthForm({ mode }: AuthFormProps) {
 
       const userDocRef = doc(db, "users", user.uid);
       const userDoc = await getDoc(userDocRef);
+
       if (!userDoc.exists()) {
         await setDoc(userDocRef, {
           uid: user.uid,
