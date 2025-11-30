@@ -8,19 +8,20 @@ import type {
 } from "./types";
 
 const BASE_URL = "https://api.themoviedb.org/3";
+const API_KEY = process.env.TMDB_API_KEY;
 
 async function fetchFromTmdb<T>(
   endpoint: string,
   params: Record<string, string> = {},
   revalidate = 3600 // Default to 1 hour
 ): Promise<T> {
-  const API_KEY = process.env.TMDB_API_KEY;
 
   if (!API_KEY || API_KEY === "your_tmdb_api_key_here") {
     throw new Error(
       "TMDB_API_KEY is not defined or is set to the placeholder value in environment variables. Please get a key from https://www.themoviedb.org/documentation/api and add it to your .env file."
     );
   }
+
   const url = new URL(`${BASE_URL}${endpoint}`);
   url.searchParams.append("api_key", API_KEY);
   Object.entries(params).forEach(([key, value]) =>
@@ -46,7 +47,6 @@ async function fetchFromTmdb<T>(
     }
 
     const data = await response.json();
-
     return data as T;
   } catch (error) {
     console.error("Error fetching from TMDB:", error);
