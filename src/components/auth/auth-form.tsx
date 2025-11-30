@@ -78,17 +78,6 @@ export default function AuthForm({ mode }: AuthFormProps) {
 
     try {
       if (mode === "signup") {
-        const userDocRef = doc(db, "users", email);
-        const userDoc = await getDoc(userDocRef);
-        if (userDoc.exists()) {
-            toast({
-                variant: "destructive",
-                title: "User already exists",
-                description: "An account with this email already exists. Please login instead.",
-            });
-            return;
-        }
-
         const userCredential = await createUserWithEmailAndPassword(
           auth,
           email,
