@@ -15,9 +15,9 @@ async function fetchFromTmdb<T>(
   params: Record<string, string> = {},
   revalidate = 3600
 ): Promise<T> {
-  if (!API_KEY || API_KEY === 'YOUR_TMDB_API_KEY_HERE') {
+  if (!API_KEY) {
     throw new Error(
-      "TMDB_API_KEY is not defined or is set to the placeholder value in environment variables. Please get a key from https://www.themoviedb.org/documentation/api and add it to your .env file."
+      "TMDB_API_KEY is not defined in environment variables. Please get a key from https://www.themoviedb.org/documentation/api and add it to your .env file."
     );
   }
 
@@ -84,7 +84,8 @@ export async function getTvShowDetails(id: string): Promise<TVShowDetails> {
 }
 
 export async function searchMoviesAndTv(
-  query: string
+  query: string,
+  limit?: number
 ): Promise<PaginatedResponse<MediaItem>> {
   const data = await fetchFromTmdb<PaginatedResponse<MediaItem>>(
     "/search/multi",
@@ -92,9 +93,17 @@ export async function searchMoviesAndTv(
     43200
   );
 
-  data.results = data.results.filter(
-    (item) => item.media_type === "movie" || item.media_type === "tv"
+  // Filter out people, etc.
+  let filteredResults = data.results.filter(
+    (item) => (item.media_type === "movie" || item.media_type === "tv") && item.poster_path
   );
 
-  return data;
+  if (limit) {
+    filteredResults = filteredResults.slice(0, limit);
+  }
+
+  return {
+    ...data,
+    results: filteredResults,
+  };
 }
