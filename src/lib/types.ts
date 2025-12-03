@@ -8,6 +8,7 @@ export interface Movie {
   vote_average: number;
   genre_ids: number[];
   media_type: 'movie';
+  popularity: number;
 }
 
 export interface TVShow {
@@ -20,6 +21,7 @@ export interface TVShow {
   vote_average: number;
   genre_ids: number[];
   media_type: 'tv';
+  popularity: number;
 }
 
 export type MediaItem = Movie | TVShow;

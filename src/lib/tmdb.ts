@@ -5,6 +5,7 @@ import type {
   MovieDetails,
   TVShowDetails,
   MediaItem,
+  Genre,
 } from "./types";
 
 const BASE_URL = "https://api.themoviedb.org/3";
@@ -15,7 +16,7 @@ async function fetchFromTmdb<T>(
   params: Record<string, string> = {},
   revalidate = 3600
 ): Promise<T> {
-  if (!API_KEY) {
+  if (!API_KEY || API_KEY === 'YOUR_TMDB_API_KEY_HERE') {
     throw new Error(
       "NEXT_PUBLIC_TMDB_API_KEY is not defined in environment variables. Please get a key from https://www.themoviedb.org/documentation/api and add it to your .env file."
     );
@@ -23,9 +24,9 @@ async function fetchFromTmdb<T>(
 
   const url = new URL(`${BASE_URL}${endpoint}`);
   url.searchParams.append("api_key", API_KEY);
-  Object.entries(params).forEach(([key, value]) =>
-    url.searchParams.append(key, value)
-  );
+  Object.entries(params).forEach(([key, value]) => {
+    if (value) url.searchParams.append(key, value)
+  });
 
   try {
     const response = await fetch(url.toString(), {
@@ -90,10 +91,9 @@ export async function searchMoviesAndTv(
   const data = await fetchFromTmdb<PaginatedResponse<MediaItem>>(
     "/search/multi",
     { query },
-    43200
+    43200 // 12 hours
   );
 
-  // Filter out people, etc.
   let filteredResults = data.results.filter(
     (item) => (item.media_type === "movie" || item.media_type === "tv") && item.poster_path
   );
@@ -106,4 +106,40 @@ export async function searchMoviesAndTv(
     ...data,
     results: filteredResults,
   };
+}
+
+export async function getGenres(mediaType: 'movie' | 'tv'): Promise<{ genres: Genre[] }> {
+    return fetchFromTmdb(`/genre/${mediaType}/list`, {}, 86400); // 24 hours
+}
+
+export async function discoverMedia(
+  mediaType: "movie" | "tv" | "all",
+  filters: Record<string, string | number | undefined>
+): Promise<PaginatedResponse<MediaItem>> {
+  const endpoint = mediaType === 'all' ? '/discover/movie' : `/discover/${mediaType}`;
+  
+  const formattedFilters: Record<string, string> = {};
+  for (const key in filters) {
+    if (filters[key] !== undefined) {
+      formattedFilters[key] = String(filters[key]);
+    }
+  }
+
+  if(mediaType === 'all') {
+    const [movies, tvShows] = await Promise.all([
+      fetchFromTmdb<PaginatedResponse<Movie>>('/discover/movie', formattedFilters),
+      fetchFromTmdb<PaginatedResponse<TVShow>>('/discover/tv', formattedFilters),
+    ]);
+    
+    const combinedResults = [...movies.results, ...tvShows.results].sort((a,b) => b.popularity - a.popularity);
+
+    return {
+      page: 1,
+      results: combinedResults,
+      total_pages: movies.total_pages + tvShows.total_pages,
+      total_results: movies.total_results + tvShows.total_results
+    }
+  }
+  
+  return fetchFromTmdb(endpoint, formattedFilters);
 }
