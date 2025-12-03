@@ -1,3 +1,5 @@
+import type { Timestamp } from "firebase/firestore";
+
 export interface Movie {
   id: number;
   title: string;
@@ -47,4 +49,34 @@ export interface TVShowDetails extends TVShow {
   genres: Genre[];
   episode_run_time: number[];
   number_of_seasons: number;
+}
+
+// Firestore Types
+export interface Rating {
+  id: string;
+  userId: string;
+  mediaId: string;
+  mediaType: 'movie' | 'tv';
+  rating: number;
+  createdAt: Timestamp;
+}
+
+export interface Comment {
+  id: string;
+  userId: string;
+  userDisplayName: string;
+  userPhotoURL: string | null;
+  mediaId: string;
+  mediaType: 'movie' | 'tv';
+  comment: string;
+  createdAt: Timestamp;
+}
+
+export interface WatchHistoryItem {
+  id: string;
+  userId: string;
+  mediaId: string;
+  mediaType: 'movie' | 'tv';
+  watchedAt: Timestamp;
+  mediaItem: MediaItem;
 }

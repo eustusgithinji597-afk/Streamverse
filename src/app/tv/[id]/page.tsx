@@ -1,16 +1,54 @@
+
+'use client';
+
 import { getTvShowDetails } from "@/lib/tmdb";
 import Image from "next/image";
-import { notFound } from "next/navigation";
-import { Star, Tv, Calendar, Heart, PlusCircle } from "lucide-react";
+import { notFound, useParams } from "next/navigation";
+import { Star, Tv, Calendar, Heart, PlusCircle, PlayCircle } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { useEffect, useState } from "react";
+import type { TVShowDetails } from "@/lib/types";
+import { Skeleton } from "@/components/ui/skeleton";
+import { WatchModal } from "@/components/movie/watch-modal";
 
-export default async function TvShowDetailPage({
-  params,
-}: {
-  params: { id: string };
-}) {
-  const show = await getTvShowDetails(params.id).catch(() => notFound());
+export default function TvShowDetailPage() {
+  const params = useParams();
+  const [show, setShow] = useState<TVShowDetails | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [isWatchModalOpen, setIsWatchModalOpen] = useState(false);
+  
+  useEffect(() => {
+    const fetchShow = async () => {
+      try {
+        const showData = await getTvShowDetails(params.id as string);
+        setShow(showData);
+      } catch (error) {
+        notFound();
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchShow();
+  }, [params.id]);
+
+  if (loading || !show) {
+     return (
+      <div>
+        <Skeleton className="h-[50vh] w-full" />
+        <div className="container -mt-32 max-w-screen-xl">
+            <div className="flex items-end gap-8">
+                <Skeleton className="relative aspect-[2/3] w-64 shrink-0 rounded-lg shadow-2xl" />
+                <div className="flex flex-col gap-4 py-4 w-full">
+                    <Skeleton className="h-12 w-3/4" />
+                    <Skeleton className="h-6 w-1/2" />
+                </div>
+            </div>
+        </div>
+      </div>
+    );
+  }
+
   const title = show.name;
   
   return (
@@ -80,7 +118,10 @@ export default async function TvShowDetailPage({
             </div>
 
             <div className="flex items-center gap-4 pt-4">
-              <Button size="lg">
+              <Button size="lg" onClick={() => setIsWatchModalOpen(true)}>
+                <PlayCircle className="mr-2 h-5 w-5" /> Play
+              </Button>
+              <Button size="lg" variant="secondary">
                 <Heart className="mr-2 h-5 w-5" /> Add to Favorites
               </Button>
               <Button size="lg" variant="outline">
@@ -89,6 +130,13 @@ export default async function TvShowDetailPage({
             </div>
         </div>
       </div>
+      {isWatchModalOpen && (
+        <WatchModal
+            item={show}
+            isOpen={isWatchModalOpen}
+            onClose={() => setIsWatchModalOpen(false)}
+        />
+      )}
     </div>
   );
 }

@@ -3,9 +3,26 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // Users can only read and write their own documents.
-    match /users/{userId} {
+    // Users can only read and write their own documents and subcollections.
+    match /users/{userId}/{document=**} {
       allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+
+    // Ratings can be read by anyone, but a user can only create/update their own rating.
+    // The rating document ID is a combination of userId and mediaId.
+    match /ratings/{ratingId} {
+      allow read: if true;
+      allow create, update: if request.auth != null && ratingId.startsWith(request.auth.uid);
+      allow delete: if false;
+    }
+
+    // Comments can be read by anyone.
+    // Logged-in users can create comments.
+    // Users can only update or delete their own comments.
+    match /comments/{commentId} {
+      allow read: if true;
+      allow create: if request.auth != null;
+      allow update, delete: if request.auth != null && resource.data.userId == request.auth.uid;
     }
 
     // Global settings are public to read, but nobody can write them from the client.
