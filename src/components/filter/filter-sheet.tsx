@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import {
   Sheet,
   SheetContent,
@@ -19,18 +19,26 @@ import { Slider } from '@/components/ui/slider';
 import { getGenres } from '@/lib/tmdb';
 import type { Genre } from '@/lib/types';
 import { cn } from '@/lib/utils';
-import { Filter, SlidersHorizontal } from 'lucide-react';
+import { SlidersHorizontal } from 'lucide-react';
 import { ScrollArea } from '../ui/scroll-area';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
+import { COUNTRIES } from '@/lib/countries';
 
 export function FilterSheet() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const [isOpen, setIsOpen] = useState(false);
-  const [mediaType, setMediaType] = useState<'movie' | 'tv' | 'all'>('all');
+  
+  // Initialize state from URL params or defaults
+  const [mediaType, setMediaType] = useState<'movie' | 'tv' | 'all'>(searchParams.get('media_type') as 'movie' | 'tv' | 'all' || 'all');
+  const [selectedGenres, setSelectedGenres] = useState<number[]>(searchParams.get('genres')?.split(',').map(Number) || []);
+  const [releaseYear, setReleaseYear] = useState<number[]>([Number(searchParams.get('year')) || 1980]);
+  const [userScore, setUserScore] = useState<number[]>([Number(searchParams.get('rating')) || 5]);
+  const [country, setCountry] = useState(searchParams.get('country') || '');
+  const [sortBy, setSortBy] = useState(searchParams.get('sort_by') || 'popularity.desc');
+
   const [movieGenres, setMovieGenres] = useState<Genre[]>([]);
   const [tvGenres, setTvGenres] = useState<Genre[]>([]);
-  const [selectedGenres, setSelectedGenres] = useState<number[]>([]);
-  const [releaseYear, setReleaseYear] = useState<number[]>([1980, new Date().getFullYear()]);
-  const [userScore, setUserScore] = useState<number[]>([5]);
 
   useEffect(() => {
     async function fetchGenres() {
@@ -43,7 +51,7 @@ export function FilterSheet() {
     }
     fetchGenres();
   }, []);
-
+  
   const handleApplyFilters = () => {
     const params = new URLSearchParams();
     if (mediaType !== 'all') {
@@ -52,8 +60,14 @@ export function FilterSheet() {
     if (selectedGenres.length > 0) {
       params.set('genres', selectedGenres.join(','));
     }
-    params.set('year', String(releaseYear[0])); // Using first year for simplicity for now
+    params.set('year', String(releaseYear[0]));
     params.set('rating', String(userScore[0]));
+    if (country) {
+      params.set('country', country);
+    }
+    if (sortBy) {
+        params.set('sort_by', sortBy);
+    }
 
     router.push(`/discover?${params.toString()}`);
     setIsOpen(false);
@@ -87,7 +101,6 @@ export function FilterSheet() {
           <div className="grid gap-3">
             <Label>Media Type</Label>
             <RadioGroup
-              defaultValue="all"
               className="flex"
               value={mediaType}
               onValueChange={(value: 'movie' | 'tv' | 'all') => setMediaType(value)}
@@ -107,6 +120,22 @@ export function FilterSheet() {
             </RadioGroup>
           </div>
           <div className="grid gap-3">
+            <Label>Sort By</Label>
+            <Select value={sortBy} onValueChange={setSortBy}>
+                <SelectTrigger>
+                    <SelectValue placeholder="Sort by" />
+                </SelectTrigger>
+                <SelectContent>
+                    <SelectItem value="popularity.desc">Popularity Descending</SelectItem>
+                    <SelectItem value="popularity.asc">Popularity Ascending</SelectItem>
+                    <SelectItem value="vote_average.desc">Rating Descending</SelectItem>
+                    <SelectItem value="vote_average.asc">Rating Ascending</SelectItem>
+                    <SelectItem value="primary_release_date.desc">Release Date Descending</SelectItem>
+                    <SelectItem value="primary_release_date.asc">Release Date Ascending</SelectItem>
+                </SelectContent>
+            </Select>
+          </div>
+          <div className="grid gap-3">
             <Label>Genres</Label>
             <div className="flex flex-wrap gap-2">
               {currentGenres.map(genre => (
@@ -121,6 +150,18 @@ export function FilterSheet() {
                 </Button>
               ))}
             </div>
+          </div>
+          <div className="grid gap-3">
+            <Label>Country of Origin</Label>
+            <Select value={country} onValueChange={setCountry}>
+                <SelectTrigger>
+                    <SelectValue placeholder="Select a country" />
+                </SelectTrigger>
+                <SelectContent>
+                    <SelectItem value="">Any</SelectItem>
+                    {COUNTRIES.map(c => <SelectItem key={c.iso_3166_1} value={c.iso_3166_1}>{c.english_name}</SelectItem>)}
+                </SelectContent>
+            </Select>
           </div>
           <div className="grid gap-3">
             <Label htmlFor="releaseYear">Release Year: {releaseYear[0]}</Label>

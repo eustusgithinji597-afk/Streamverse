@@ -20,6 +20,8 @@ function DiscoverResults() {
       const genres = searchParams.get('genres');
       const year = searchParams.get('year');
       const rating = searchParams.get('rating');
+      const country = searchParams.get('country');
+      const sortBy = searchParams.get('sort_by');
 
       let pageTitle = 'Discover Results';
       if (mediaType !== 'all') {
@@ -32,7 +34,8 @@ function DiscoverResults() {
         first_air_date_year: mediaType === 'tv' ? year : undefined,
         primary_release_year: mediaType === 'movie' ? year : undefined,
         'vote_average.gte': rating,
-        sort_by: 'popularity.desc',
+        sort_by: sortBy || 'popularity.desc',
+        with_origin_country: country,
       };
       
       const data = await discoverMedia(mediaType, filters);
