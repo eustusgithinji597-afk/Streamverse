@@ -8,7 +8,7 @@ import type {
 } from "./types";
 
 const BASE_URL = "https://api.themoviedb.org/3";
-const API_KEY = process.env.TMDB_API_KEY;
+const API_KEY = process.env.NEXT_PUBLIC_TMDB_API_KEY;
 
 async function fetchFromTmdb<T>(
   endpoint: string,
@@ -17,7 +17,7 @@ async function fetchFromTmdb<T>(
 ): Promise<T> {
   if (!API_KEY) {
     throw new Error(
-      "TMDB_API_KEY is not defined in environment variables. Please get a key from https://www.themoviedb.org/documentation/api and add it to your .env file."
+      "NEXT_PUBLIC_TMDB_API_KEY is not defined in environment variables. Please get a key from https://www.themoviedb.org/documentation/api and add it to your .env file."
     );
   }
 
