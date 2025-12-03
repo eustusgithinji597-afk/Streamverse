@@ -8,7 +8,7 @@ import { Star, Tv, Calendar, Heart, PlusCircle, PlayCircle } from "lucide-react"
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useEffect, useState } from "react";
-import type { TVShowDetails } from "@/lib/types";
+import type { TVShowDetails, MediaItem } from "@/lib/types";
 import { Skeleton } from "@/components/ui/skeleton";
 import { WatchModal } from "@/components/movie/watch-modal";
 
@@ -50,6 +50,7 @@ export default function TvShowDetailPage() {
   }
 
   const title = show.name;
+  const showWithMediaType: MediaItem = { ...show, media_type: 'tv' };
   
   return (
     <div className="pb-12">
@@ -132,7 +133,7 @@ export default function TvShowDetailPage() {
       </div>
       {isWatchModalOpen && (
         <WatchModal
-            item={show}
+            item={showWithMediaType}
             isOpen={isWatchModalOpen}
             onClose={() => setIsWatchModalOpen(false)}
         />

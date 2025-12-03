@@ -8,7 +8,7 @@ import { Star, Clock, Calendar, Heart, PlusCircle, PlayCircle } from "lucide-rea
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useEffect, useState } from "react";
-import type { MovieDetails } from "@/lib/types";
+import type { MovieDetails, MediaItem } from "@/lib/types";
 import { Skeleton } from "@/components/ui/skeleton";
 import { WatchModal } from "@/components/movie/watch-modal";
 
@@ -48,6 +48,8 @@ export default function MovieDetailPage() {
       </div>
     );
   }
+  
+  const movieWithMediaType: MediaItem = { ...movie, media_type: 'movie' };
 
   return (
     <div className="pb-12">
@@ -130,7 +132,7 @@ export default function MovieDetailPage() {
       </div>
       {isWatchModalOpen && (
         <WatchModal
-            item={movie}
+            item={movieWithMediaType}
             isOpen={isWatchModalOpen}
             onClose={() => setIsWatchModalOpen(false)}
         />
