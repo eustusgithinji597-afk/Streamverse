@@ -1,0 +1,22 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Users can only read and write their own documents.
+    match /users/{userId} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+
+    // Global settings are public to read, but nobody can write them from the client.
+    match /settings/{setting} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    // Cache collections are not writable from the client, only by Cloud Functions (admin SDK).
+    match /cache/{cacheId} {
+      allow read, write: if false;
+    }
+  }
+}
