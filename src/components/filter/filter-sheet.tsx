@@ -34,7 +34,7 @@ export function FilterSheet() {
   const [selectedGenres, setSelectedGenres] = useState<number[]>(searchParams.get('genres')?.split(',').map(Number) || []);
   const [releaseYear, setReleaseYear] = useState<number[]>([Number(searchParams.get('year')) || 1980]);
   const [userScore, setUserScore] = useState<number[]>([Number(searchParams.get('rating')) || 5]);
-  const [country, setCountry] = useState(searchParams.get('country') || '');
+  const [country, setCountry] = useState(searchParams.get('country') || 'any');
   const [sortBy, setSortBy] = useState(searchParams.get('sort_by') || 'popularity.desc');
 
   const [movieGenres, setMovieGenres] = useState<Genre[]>([]);
@@ -62,7 +62,7 @@ export function FilterSheet() {
     }
     params.set('year', String(releaseYear[0]));
     params.set('rating', String(userScore[0]));
-    if (country) {
+    if (country && country !== 'any') {
       params.set('country', country);
     }
     if (sortBy) {
@@ -158,7 +158,7 @@ export function FilterSheet() {
                     <SelectValue placeholder="Select a country" />
                 </SelectTrigger>
                 <SelectContent>
-                    <SelectItem value="">Any</SelectItem>
+                    <SelectItem value="any">Any</SelectItem>
                     {COUNTRIES.map(c => <SelectItem key={c.iso_3166_1} value={c.iso_3166_1}>{c.english_name}</SelectItem>)}
                 </SelectContent>
             </Select>
