@@ -29,24 +29,25 @@ export default async function Home() {
   }
 
   // Fetch all data in parallel for performance
-  const [trendingMovies, popularMovies, topRatedMovies, popularTvShows] =
+  const [trendingWeekly, trendingDaily, popularMovies, topRatedMovies, popularTvShows] =
     await Promise.all([
       getTrending("movie", "week"),
+      getTrending("all", "day"),
       getPopularMovies(),
       getTopRatedMovies(),
       getPopularTvShows(),
     ]);
 
-  const heroMovie = trendingMovies.results[0] as Movie | undefined;
+  const heroMovie = trendingWeekly.results[0] as Movie | undefined;
 
   return (
     <div className="flex flex-col">
       {heroMovie && <HeroSection item={heroMovie} mediaType="movie" />}
-      <div className="container max-w-screen-2xl space-y-8">
+      <div className="container max-w-screen-2xl space-y-12 py-8">
         <MovieCarousel
-          title="Trending Movies"
-          items={trendingMovies.results}
-          mediaType="movie"
+          title="Trending Today"
+          items={trendingDaily.results}
+          mediaType="all"
         />
         <MovieCarousel
           title="Popular Movies"

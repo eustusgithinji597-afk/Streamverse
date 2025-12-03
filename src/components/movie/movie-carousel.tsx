@@ -11,7 +11,7 @@ import { MovieCard } from "./movie-card";
 interface MovieCarouselProps {
   title: string;
   items: (Movie | TVShow)[];
-  mediaType: "movie" | "tv";
+  mediaType: "movie" | "tv" | "all";
 }
 
 export function MovieCarousel({
@@ -20,7 +20,7 @@ export function MovieCarousel({
   mediaType,
 }: MovieCarouselProps) {
   return (
-    <section className="py-2">
+    <section>
       <h2 className="mb-4 text-2xl font-bold">{title}</h2>
       <Carousel
         opts={{

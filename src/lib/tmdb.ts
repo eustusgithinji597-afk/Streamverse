@@ -57,7 +57,7 @@ async function fetchFromTmdb<T>(
 }
 
 export async function getTrending(
-  mediaType: "movie" | "tv" = "movie",
+  mediaType: "all" | "movie" | "tv" = "all",
   timeWindow: "day" | "week" = "week"
 ): Promise<PaginatedResponse<Movie | TVShow>> {
   return fetchFromTmdb(`/trending/${mediaType}/${timeWindow}`);

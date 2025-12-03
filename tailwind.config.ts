@@ -94,6 +94,10 @@ export default {
         'accordion-up': 'accordion-up 0.2s ease-out',
       },
     },
+    container: {
+      center: true,
+      padding: '2rem',
+    },
   },
   plugins: [require('tailwindcss-animate')],
 } satisfies Config;

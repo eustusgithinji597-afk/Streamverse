@@ -2,22 +2,27 @@ import Image from "next/image";
 import Link from "next/link";
 import type { Movie, TVShow } from "@/lib/types";
 import { Card, CardContent } from "@/components/ui/card";
-import { Star } from "lucide-react";
+import { Star, Film, Tv } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface MovieCardProps {
   item: Movie | TVShow;
-  mediaType: "movie" | "tv";
+  mediaType: "movie" | "tv" | "all";
   className?: string;
 }
 
 export function MovieCard({ item, mediaType, className }: MovieCardProps) {
+  const finalMediaType = item.media_type || mediaType;
   const title = "title" in item ? item.title : item.name;
   const releaseDate =
     "release_date" in item ? item.release_date : item.first_air_date;
 
+  if (mediaType === 'all' && finalMediaType === 'person') {
+    return null;
+  }
+  
   return (
-    <Link href={`/${mediaType}/${item.id}`} className="block group">
+    <Link href={`/${finalMediaType}/${item.id}`} className="block group">
       <Card className={cn("overflow-hidden border-0 bg-transparent shadow-none transition-transform duration-300 ease-in-out group-hover:scale-105", className)}>
         <CardContent className="p-0">
           <div className="relative aspect-[2/3] w-full bg-muted rounded-lg overflow-hidden">
@@ -32,7 +37,7 @@ export function MovieCard({ item, mediaType, className }: MovieCardProps) {
               />
             ) : (
                 <div className="flex items-center justify-center h-full text-muted-foreground">
-                    No Image
+                    {finalMediaType === 'movie' ? <Film className="w-8 h-8"/> : <Tv className="w-8 h-8"/>}
                 </div>
             )}
           </div>
