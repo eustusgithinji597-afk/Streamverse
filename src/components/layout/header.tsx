@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Clapperboard } from "lucide-react";
 import UserNav from "./user-nav";
+import { SearchBar } from "../search/search-bar";
 
 export default function Header() {
   return (
@@ -10,10 +11,10 @@ export default function Header() {
           <Clapperboard className="h-6 w-6 text-primary" />
           <span className="font-bold sm:inline-block">Streamverse</span>
         </Link>
-        {/* <nav className="flex items-center gap-6 text-sm">
-          Add nav links here if needed
-        </nav> */}
         <div className="flex flex-1 items-center justify-end space-x-4">
+          <div className="flex-1 md:grow-0">
+            <SearchBar />
+          </div>
           <UserNav />
         </div>
       </div>
