@@ -1,4 +1,34 @@
+
 import type { Timestamp } from "firebase/firestore";
+
+// --- TMDB API Types ---
+
+export interface Video {
+  iso_639_1: string;
+  iso_3166_1: string;
+  name: string;
+  key: string;
+  site: string;
+  size: number;
+  type: string;
+  official: boolean;
+  published_at: string;
+  id: string;
+}
+
+export interface WatchProvider {
+  logo_path: string;
+  provider_id: number;
+  provider_name: string;
+  display_priority: number;
+}
+
+export interface WatchProviders {
+  link: string;
+  flatrate?: WatchProvider[];
+  rent?: WatchProvider[];
+  buy?: WatchProvider[];
+}
 
 export interface Movie {
   id: number;
@@ -43,15 +73,20 @@ export interface Genre {
 export interface MovieDetails extends Movie {
   genres: Genre[];
   runtime: number;
+  videos: { results: Video[] };
+  'watch/providers'?: { results: { [countryCode: string]: WatchProviders } };
 }
 
 export interface TVShowDetails extends TVShow {
   genres: Genre[];
   episode_run_time: number[];
   number_of_seasons: number;
+  videos: { results: Video[] };
+  'watch/providers'?: { results: { [countryCode: string]: WatchProviders } };
 }
 
-// Firestore Types
+// --- Firestore Types ---
+
 export interface Rating {
   id: string;
   userId: string;

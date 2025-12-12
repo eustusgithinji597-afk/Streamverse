@@ -1,3 +1,4 @@
+
 import type {
   PaginatedResponse,
   Movie,
@@ -77,11 +78,15 @@ export async function getPopularTvShows(): Promise<PaginatedResponse<TVShow>> {
 }
 
 export async function getMovieDetails(id: string): Promise<MovieDetails> {
-  return fetchFromTmdb(`/movie/${id}`);
+  return fetchFromTmdb(`/movie/${id}`, {
+    append_to_response: 'videos,watch/providers'
+  });
 }
 
 export async function getTvShowDetails(id: string): Promise<TVShowDetails> {
-  return fetchFromTmdb(`/tv/${id}`);
+  return fetchFromTmdb(`/tv/${id}`, {
+    append_to_response: 'videos,watch/providers'
+  });
 }
 
 export async function searchMoviesAndTv(

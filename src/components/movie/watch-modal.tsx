@@ -13,7 +13,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { useApp } from '@/context/app-context';
 import { useComments } from '@/hooks/use-comments';
 import { useRatings } from '@/hooks/use-ratings';
-import type { MediaItem } from '@/lib/types';
+import type { MediaItem, Video } from '@/lib/types';
 import { useEffect, useState } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { Avatar, AvatarFallback, AvatarImage } from '../ui/avatar';
@@ -25,11 +25,12 @@ import { addToWatchHistory } from '@/lib/firestore';
 
 interface WatchModalProps {
   item: MediaItem;
+  trailer: Video | null;
   isOpen: boolean;
   onClose: () => void;
 }
 
-export function WatchModal({ item, isOpen, onClose }: WatchModalProps) {
+export function WatchModal({ item, trailer, isOpen, onClose }: WatchModalProps) {
   const { user } = useApp();
   const { toast } = useToast();
   const [commentText, setCommentText] = useState('');
@@ -114,14 +115,28 @@ export function WatchModal({ item, isOpen, onClose }: WatchModalProps) {
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="max-w-4xl h-[90vh] flex flex-col">
         <DialogHeader>
-          <DialogTitle>Watching: {title}</DialogTitle>
-          <DialogDescription>
+          <DialogTitle>
+            {trailer ? `Trailer: ${title}` : `Watching: ${title}`}
+          </DialogTitle>
+          {!trailer && <DialogDescription>
             This is a placeholder for the video player.
-          </DialogDescription>
+          </DialogDescription>}
         </DialogHeader>
 
-        <div className="aspect-video w-full bg-black flex items-center justify-center text-white rounded-md">
-          Video Player Placeholder
+        <div className="aspect-video w-full bg-black flex items-center justify-center text-white rounded-md overflow-hidden">
+          {trailer ? (
+            <iframe
+              width="100%"
+              height="100%"
+              src={`https://www.youtube.com/embed/${trailer.key}?autoplay=1`}
+              title={trailer.name}
+              frameBorder="0"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              allowFullScreen
+            ></iframe>
+          ) : (
+            'Video Player Placeholder'
+          )}
         </div>
 
         <div className="flex-1 flex flex-col min-h-0">

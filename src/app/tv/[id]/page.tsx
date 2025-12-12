@@ -4,11 +4,11 @@
 import { getTvShowDetails } from "@/lib/tmdb";
 import Image from "next/image";
 import { notFound, useParams } from "next/navigation";
-import { Star, Tv, Calendar, Heart, PlusCircle, PlayCircle } from "lucide-react";
+import { Star, Tv, Calendar, Heart, PlusCircle, PlayCircle, Film } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useEffect, useState } from "react";
-import type { TVShowDetails, MediaItem } from "@/lib/types";
+import type { TVShowDetails, MediaItem, Video } from "@/lib/types";
 import { Skeleton } from "@/components/ui/skeleton";
 import { WatchModal } from "@/components/movie/watch-modal";
 
@@ -17,12 +17,15 @@ export default function TvShowDetailPage() {
   const [show, setShow] = useState<TVShowDetails | null>(null);
   const [loading, setLoading] = useState(true);
   const [isWatchModalOpen, setIsWatchModalOpen] = useState(false);
+  const [trailer, setTrailer] = useState<Video | null>(null);
   
   useEffect(() => {
     const fetchShow = async () => {
       try {
         const showData = await getTvShowDetails(params.id as string);
         setShow(showData);
+        const officialTrailer = showData.videos.results.find(v => v.site === 'YouTube' && v.type === 'Trailer');
+        setTrailer(officialTrailer || showData.videos.results.find(v => v.site === 'YouTube') || null);
       } catch (error) {
         notFound();
       } finally {
@@ -51,6 +54,7 @@ export default function TvShowDetailPage() {
 
   const title = show.name;
   const showWithMediaType: MediaItem = { ...show, media_type: 'tv' };
+  const watchProviders = show['watch/providers']?.results.US;
   
   return (
     <div className="pb-12">
@@ -118,10 +122,15 @@ export default function TvShowDetailPage() {
                 <p className="leading-relaxed text-muted-foreground">{show.overview}</p>
             </div>
 
-            <div className="flex items-center gap-4 pt-4">
+            <div className="flex flex-wrap items-center gap-4 pt-4">
               <Button size="lg" onClick={() => setIsWatchModalOpen(true)}>
                 <PlayCircle className="mr-2 h-5 w-5" /> Play
               </Button>
+               {trailer && (
+                 <Button size="lg" variant="secondary" onClick={() => setIsWatchModalOpen(true)}>
+                    <Film className="mr-2 h-5 w-5" /> Watch Trailer
+                </Button>
+              )}
               <Button size="lg" variant="secondary">
                 <Heart className="mr-2 h-5 w-5" /> Add to Favorites
               </Button>
@@ -129,11 +138,59 @@ export default function TvShowDetailPage() {
                 <PlusCircle className="mr-2 h-5 w-5" /> Add to Watchlist
               </Button>
             </div>
+
+            {watchProviders && (
+                <div className="space-y-6">
+                    <h2 className="text-2xl font-semibold">Where to Watch</h2>
+                    <div className="flex flex-col gap-4">
+                        {watchProviders.flatrate && (
+                            <div>
+                                <h3 className="text-lg font-semibold mb-2">Stream</h3>
+                                <div className="flex flex-wrap gap-4">
+                                    {watchProviders.flatrate.map(p => (
+                                        <a key={p.provider_id} href={watchProviders.link} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 p-2 pr-3 bg-muted rounded-lg hover:bg-muted/80 transition-colors">
+                                            <Image src={`https://image.tmdb.org/t/p/w45${p.logo_path}`} alt={p.provider_name} width={32} height={32} className="rounded-md" />
+                                            <span className="text-sm font-medium">{p.provider_name}</span>
+                                        </a>
+                                    ))}
+                                </div>
+                            </div>
+                        )}
+                        {watchProviders.buy && (
+                            <div>
+                                <h3 className="text-lg font-semibold mb-2">Buy</h3>
+                                <div className="flex flex-wrap gap-4">
+                                    {watchProviders.buy.map(p => (
+                                        <a key={p.provider_id} href={watchProviders.link} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 p-2 pr-3 bg-muted rounded-lg hover:bg-muted/80 transition-colors">
+                                            <Image src={`https://image.tmdb.org/t/p/w45${p.logo_path}`} alt={p.provider_name} width={32} height={32} className="rounded-md" />
+                                            <span className="text-sm font-medium">{p.provider_name}</span>
+                                        </a>
+                                    ))}
+                                </div>
+                            </div>
+                        )}
+                         {watchProviders.rent && (
+                            <div>
+                                <h3 className="text-lg font-semibold mb-2">Rent</h3>
+                                <div className="flex flex-wrap gap-4">
+                                    {watchProviders.rent.map(p => (
+                                        <a key={p.provider_id} href={watchProviders.link} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 p-2 pr-3 bg-muted rounded-lg hover:bg-muted/80 transition-colors">
+                                            <Image src={`https://image.tmdb.org/t/p/w45${p.logo_path}`} alt={p.provider_name} width={32} height={32} className="rounded-md" />
+                                            <span className="text-sm font-medium">{p.provider_name}</span>
+                                        </a>
+                                    ))}
+                                </div>
+                            </div>
+                        )}
+                    </div>
+                </div>
+            )}
         </div>
       </div>
       {isWatchModalOpen && (
         <WatchModal
             item={showWithMediaType}
+            trailer={trailer}
             isOpen={isWatchModalOpen}
             onClose={() => setIsWatchModalOpen(false)}
         />
