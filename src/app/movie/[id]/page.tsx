@@ -55,7 +55,7 @@ export default function MovieDetailPage() {
   }
   
   const movieWithMediaType: MediaItem = { ...movie, media_type: 'movie' };
-  const watchProviders = movie['watch/providers']?.results.KE;
+  const watchProviders = movie['watch/providers']?.results.US;
 
   return (
     <div className="pb-12">

@@ -56,7 +56,7 @@ export default function TvShowDetailPage() {
 
   const title = show.name;
   const showWithMediaType: MediaItem = { ...show, media_type: 'tv' };
-  const watchProviders = show['watch/providers']?.results.KE;
+  const watchProviders = show['watch/providers']?.results.US;
   
   return (
     <div className="pb-12">
