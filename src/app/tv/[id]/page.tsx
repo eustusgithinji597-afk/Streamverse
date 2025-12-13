@@ -12,7 +12,6 @@ import type { TVShowDetails, MediaItem, Video } from "@/lib/types";
 import { Skeleton } from "@/components/ui/skeleton";
 import { WatchModal } from "@/components/movie/watch-modal";
 import { convertToAffiliateLink } from "@/lib/affiliate";
-import { VpnBanners } from "@/components/vpn-banners";
 
 export default function TvShowDetailPage() {
   const params = useParams();
@@ -187,7 +186,6 @@ export default function TvShowDetailPage() {
                     </div>
                 </div>
             )}
-            <VpnBanners />
         </div>
       </div>
       {isWatchModalOpen && (
