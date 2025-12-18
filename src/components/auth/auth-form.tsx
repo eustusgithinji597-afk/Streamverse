@@ -25,6 +25,7 @@ import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { Loader2 } from "lucide-react";
 import Link from "next/link";
+import { getAuthErrorMessage } from "@/lib/auth-errors";
 
 interface AuthFormProps {
   mode: "login" | "signup";
@@ -106,7 +107,9 @@ export default function AuthForm({ mode }: AuthFormProps) {
             theme: "dark",
             language: "en",
           },
-        });
+        },
+        { merge: true }
+      );
       } else {
         await signInWithEmailAndPassword(auth, email, password);
       }
@@ -115,7 +118,7 @@ export default function AuthForm({ mode }: AuthFormProps) {
       toast({
         variant: "destructive",
         title: "Authentication Error",
-        description: error.message,
+        description: getAuthErrorMessage(error.code),
       });
     } finally {
       setIsLoading(false);
@@ -148,7 +151,7 @@ export default function AuthForm({ mode }: AuthFormProps) {
       toast({
         variant: "destructive",
         title: "Google Sign-In Error",
-        description: error.message,
+        description: getAuthErrorMessage(error.code),
       });
     } finally {
       setIsLoading(false);
