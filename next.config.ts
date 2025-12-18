@@ -1,3 +1,4 @@
+
 import type {NextConfig} from 'next';
 
 const nextConfig: NextConfig = {
@@ -37,11 +38,6 @@ const nextConfig: NextConfig = {
     ],
   },
   env: {
-    NEXT_PUBLIC_AMAZON_ASSOCIATE_TAG: process.env.AMAZON_ASSOCIATE_TAG,
-    NEXT_PUBLIC_FLEXOFFERS_NETFLIX_URL: process.env.FLEXOFFERS_NETFLIX_URL,
-    NEXT_PUBLIC_CJ_DISNEYPLUS_URL: process.env.CJ_DISNEYPLUS_URL,
-    NEXT_PUBLIC_IMPACT_SHOWMAX_URL: process.env.IMPACT_SHOWMAX_URL,
-    NEXT_PUBLIC_APPLE_AFFILIATE_TOKEN: process.env.APPLE_AFFILIATE_TOKEN,
   },
 };
 

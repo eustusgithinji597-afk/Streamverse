@@ -11,7 +11,6 @@ import { useEffect, useState } from "react";
 import type { TVShowDetails, MediaItem, Video } from "@/lib/types";
 import { Skeleton } from "@/components/ui/skeleton";
 import { WatchModal } from "@/components/movie/watch-modal";
-import { convertToAffiliateLink } from "@/lib/affiliate";
 import { useApp } from "@/context/app-context";
 import { useToast } from "@/hooks/use-toast";
 import { useFavorites } from "@/hooks/use-favorites";
@@ -184,7 +183,7 @@ export default function TvShowDetailPage() {
                                 <h3 className="text-lg font-semibold mb-2">Stream</h3>
                                 <div className="flex flex-wrap gap-4">
                                     {watchProviders.flatrate.map(p => (
-                                        <a key={p.provider_id} href={convertToAffiliateLink(watchProviders.link, p.provider_name)} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 p-2 pr-3 bg-muted rounded-lg hover:bg-muted/80 transition-colors">
+                                        <a key={p.provider_id} href={watchProviders.link} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 p-2 pr-3 bg-muted rounded-lg hover:bg-muted/80 transition-colors">
                                             <Image src={`https://image.tmdb.org/t/p/w45${p.logo_path}`} alt={p.provider_name} width={32} height={32} className="rounded-md" />
                                             <span className="text-sm font-medium">{p.provider_name}</span>
                                         </a>
@@ -197,7 +196,7 @@ export default function TvShowDetailPage() {
                                 <h3 className="text-lg font-semibold mb-2">Buy</h3>
                                 <div className="flex flex-wrap gap-4">
                                     {watchProviders.buy.map(p => (
-                                        <a key={p.provider_id} href={convertToAffiliateLink(watchProviders.link, p.provider_name)} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 p-2 pr-3 bg-muted rounded-lg hover:bg-muted/80 transition-colors">
+                                        <a key={p.provider_id} href={watchProviders.link} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 p-2 pr-3 bg-muted rounded-lg hover:bg-muted/80 transition-colors">
                                             <Image src={`https://image.tmdb.org/t/p/w45${p.logo_path}`} alt={p.provider_name} width={32} height={32} className="rounded-md" />
                                             <span className="text-sm font-medium">{p.provider_name}</span>
                                         </a>
@@ -210,7 +209,7 @@ export default function TvShowDetailPage() {
                                 <h3 className="text-lg font-semibold mb-2">Rent</h3>
                                 <div className="flex flex-wrap gap-4">
                                     {watchProviders.rent.map(p => (
-                                        <a key={p.provider_id} href={convertToAffiliateLink(watchProviders.link, p.provider_name)} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 p-2 pr-3 bg-muted rounded-lg hover:bg-muted/80 transition-colors">
+                                        <a key={p.provider_id} href={watchProviders.link} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 p-2 pr-3 bg-muted rounded-lg hover:bg-muted/80 transition-colors">
                                             <Image src={`https://image.tmdb.org/t/p/w45${p.logo_path}`} alt={p.provider_name} width={32} height={32} className="rounded-md" />
                                             <span className="text-sm font-medium">{p.provider_name}</span>
                                         </a>
