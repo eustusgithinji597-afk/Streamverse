@@ -2,7 +2,7 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import {
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
@@ -56,6 +56,7 @@ export default function AuthForm({ mode }: AuthFormProps) {
   const [password, setPassword] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const router = useRouter();
+  const searchParams = useSearchParams();
   const { toast } = useToast();
 
   const title = mode === "login" ? "Login" : "Create an account";
@@ -63,6 +64,16 @@ export default function AuthForm({ mode }: AuthFormProps) {
     mode === "login"
       ? "Enter your email below to login to your account."
       : "Enter your details to create an account.";
+      
+  const redirectUrl = searchParams.get('redirect') || '/';
+
+  const handleAuthSuccess = () => {
+    router.push(redirectUrl);
+    toast({
+      title: mode === "signup" ? "Account created!" : "Logged in successfully!",
+      description: "Welcome to Streamverse.",
+    });
+  };
 
   const handleAuth = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -84,6 +95,7 @@ export default function AuthForm({ mode }: AuthFormProps) {
           password
         );
         const user = userCredential.user;
+        // Create user document in Firestore
         await setDoc(doc(db, "users", user.uid), {
           uid: user.uid,
           email: user.email,
@@ -98,11 +110,7 @@ export default function AuthForm({ mode }: AuthFormProps) {
       } else {
         await signInWithEmailAndPassword(auth, email, password);
       }
-      router.push("/");
-      toast({
-        title: mode === "signup" ? "Account created!" : "Logged in successfully!",
-        description: "Welcome to Streamverse.",
-      });
+      handleAuthSuccess();
     } catch (error: any) {
       toast({
         variant: "destructive",
@@ -135,11 +143,7 @@ export default function AuthForm({ mode }: AuthFormProps) {
         },
       }, { merge: true }); // Use merge to avoid overwriting existing fields unnecessarily
 
-      router.push("/");
-      toast({
-        title: "Logged in with Google!",
-        description: "Welcome to Streamverse.",
-      });
+      handleAuthSuccess();
     } catch (error: any) {
       toast({
         variant: "destructive",
