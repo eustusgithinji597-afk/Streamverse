@@ -103,6 +103,7 @@ export default function AuthForm({ mode }: AuthFormProps) {
           displayName: user.email?.split("@")[0],
           photoURL: null,
           createdAt: serverTimestamp(),
+          authProvider: user.providerData[0]?.providerId || "password",
           preferences: {
             theme: "dark",
             language: "en",
@@ -140,6 +141,7 @@ export default function AuthForm({ mode }: AuthFormProps) {
         displayName: user.displayName,
         photoURL: user.photoURL,
         createdAt: serverTimestamp(),
+        authProvider: user.providerData[0]?.providerId || "google.com",
         preferences: {
           theme: "dark",
           language: "en",
