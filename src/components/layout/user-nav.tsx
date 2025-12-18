@@ -1,3 +1,4 @@
+
 "use client";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -17,7 +18,7 @@ import { auth } from "@/lib/firebase";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Skeleton } from "../ui/skeleton";
-import { Heart, History, LogOut, User as UserIcon } from "lucide-react";
+import { Heart, History, LogOut, User as UserIcon, ListVideo } from "lucide-react";
 
 export default function UserNav() {
   const { user, loading } = useApp();
@@ -83,6 +84,12 @@ export default function UserNav() {
             <Link href="/favorites">
               <Heart className="mr-2 h-4 w-4" />
               <span>Favorites</span>
+            </Link>
+          </DropdownMenuItem>
+          <DropdownMenuItem asChild>
+            <Link href="/watchlist">
+              <ListVideo className="mr-2 h-4 w-4" />
+              <span>Watchlist</span>
             </Link>
           </DropdownMenuItem>
           <DropdownMenuItem asChild>

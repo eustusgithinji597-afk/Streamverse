@@ -1,3 +1,4 @@
+
 import {
   collection,
   addDoc,
@@ -8,9 +9,11 @@ import {
   onSnapshot,
   doc,
   setDoc,
+  deleteDoc,
+  getDoc
 } from "firebase/firestore";
 import { db } from "./firebase";
-import type { Comment, Rating, WatchHistoryItem, MediaItem } from "./types";
+import type { Comment, Rating, WatchHistoryItem, MediaItem, Favorite, WatchlistItem } from "./types";
 import type { User } from "firebase/auth";
 
 // --- Comments ---
@@ -117,3 +120,81 @@ export const addToWatchHistory = async (userId: string, mediaItem: MediaItem) =>
     mediaItem: JSON.parse(JSON.stringify(mediaItem)) // Ensure plain object
   }, { merge: true });
 };
+
+// --- Favorites ---
+export const getFavorites = (userId: string, callback: (items: Favorite[]) => void) => {
+  const q = query(
+    collection(db, 'users', userId, 'favorites'),
+    orderBy('addedAt', 'desc')
+  );
+
+  return onSnapshot(q, (snapshot) => {
+    const items: Favorite[] = [];
+    snapshot.forEach(doc => {
+      items.push({ id: doc.id, ...doc.data() } as Favorite);
+    });
+    callback(items);
+  });
+}
+
+export const isFavorite = async (userId: string, mediaId: string) => {
+  const docRef = doc(db, 'users', userId, 'favorites', mediaId);
+  const docSnap = await getDoc(docRef);
+  return docSnap.exists();
+}
+
+export const toggleFavorite = async (userId: string, mediaItem: MediaItem) => {
+  const docRef = doc(db, 'users', userId, 'favorites', String(mediaItem.id));
+  const docSnap = await getDoc(docRef);
+
+  if (docSnap.exists()) {
+    await deleteDoc(docRef);
+  } else {
+    await setDoc(docRef, {
+      userId,
+      mediaId: mediaItem.id,
+      mediaType: mediaItem.media_type,
+      addedAt: serverTimestamp(),
+      mediaItem: JSON.parse(JSON.stringify(mediaItem))
+    });
+  }
+}
+
+// --- Watchlist ---
+export const getWatchlist = (userId: string, callback: (items: WatchlistItem[]) => void) => {
+  const q = query(
+    collection(db, 'users', userId, 'watchlist'),
+    orderBy('addedAt', 'desc')
+  );
+
+  return onSnapshot(q, (snapshot) => {
+    const items: WatchlistItem[] = [];
+    snapshot.forEach(doc => {
+      items.push({ id: doc.id, ...doc.data() } as WatchlistItem);
+    });
+    callback(items);
+  });
+}
+
+export const inWatchlist = async (userId: string, mediaId: string) => {
+  const docRef = doc(db, 'users', userId, 'watchlist', mediaId);
+  const docSnap = await getDoc(docRef);
+  return docSnap.exists();
+}
+
+export const toggleWatchlist = async (userId: string, mediaItem: MediaItem) => {
+  const docRef = doc(db, 'users', userId, 'watchlist', String(mediaItem.id));
+  const docSnap = await getDoc(docRef);
+
+  if (docSnap.exists()) {
+    await deleteDoc(docRef);
+  } else {
+    await setDoc(docRef, {
+      userId,
+      mediaId: mediaItem.id,
+      mediaType: mediaItem.media_type,
+      addedAt: serverTimestamp(),
+      mediaItem: JSON.parse(JSON.stringify(mediaItem))
+    });
+  }
+}

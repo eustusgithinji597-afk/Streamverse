@@ -4,7 +4,7 @@
 import { getTvShowDetails } from "@/lib/tmdb";
 import Image from "next/image";
 import { notFound, useParams } from "next/navigation";
-import { Star, Tv, Calendar, Heart, PlusCircle, PlayCircle, Film } from "lucide-react";
+import { Star, Tv, Calendar, Heart, PlusCircle, PlayCircle, Film, CheckCircle } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useEffect, useState } from "react";
@@ -12,13 +12,24 @@ import type { TVShowDetails, MediaItem, Video } from "@/lib/types";
 import { Skeleton } from "@/components/ui/skeleton";
 import { WatchModal } from "@/components/movie/watch-modal";
 import { convertToAffiliateLink } from "@/lib/affiliate";
+import { useApp } from "@/context/app-context";
+import { useToast } from "@/hooks/use-toast";
+import { useFavorites } from "@/hooks/use-favorites";
+import { useWatchlist } from "@/hooks/use-watchlist";
 
 export default function TvShowDetailPage() {
   const params = useParams();
+  const { user } = useApp();
+  const { toast } = useToast();
   const [show, setShow] = useState<TVShowDetails | null>(null);
   const [loading, setLoading] = useState(true);
   const [isWatchModalOpen, setIsWatchModalOpen] = useState(false);
   const [trailer, setTrailer] = useState<Video | null>(null);
+
+  const showWithMediaType: MediaItem | null = show ? { ...show, media_type: 'tv' } : null;
+
+  const { isFavorite, toggleFavorite } = useFavorites(showWithMediaType);
+  const { inWatchlist, toggleWatchlist } = useWatchlist(showWithMediaType);
   
   useEffect(() => {
     const fetchShow = async () => {
@@ -35,6 +46,30 @@ export default function TvShowDetailPage() {
     };
     fetchShow();
   }, [params.id]);
+
+  const handleFavoriteClick = () => {
+    if (!user) {
+      toast({ variant: 'destructive', title: 'Please log in', description: 'You need to be logged in to add to favorites.' });
+      return;
+    }
+    toggleFavorite();
+    toast({
+      title: isFavorite ? 'Removed from Favorites' : 'Added to Favorites',
+      description: `${show?.name} has been ${isFavorite ? 'removed from' : 'added to'} your favorites.`,
+    });
+  };
+
+  const handleWatchlistClick = () => {
+    if (!user) {
+      toast({ variant: 'destructive', title: 'Please log in', description: 'You need to be logged in to add to your watchlist.' });
+      return;
+    }
+    toggleWatchlist();
+     toast({
+      title: inWatchlist ? 'Removed from Watchlist' : 'Added to Watchlist',
+      description: `${show?.name} has been ${inWatchlist ? 'removed from' : 'added to'} your watchlist.`,
+    });
+  };
 
   if (loading || !show) {
      return (
@@ -54,7 +89,6 @@ export default function TvShowDetailPage() {
   }
 
   const title = show.name;
-  const showWithMediaType: MediaItem = { ...show, media_type: 'tv' };
   const watchProviders = show['watch/providers']?.results.US;
   
   return (
@@ -132,11 +166,12 @@ export default function TvShowDetailPage() {
                     <Film className="mr-2 h-5 w-5" /> Watch Trailer
                 </Button>
               )}
-              <Button size="lg" variant="secondary">
-                <Heart className="mr-2 h-5 w-5" /> Add to Favorites
+              <Button size="lg" variant={isFavorite ? 'default' : 'secondary'} onClick={handleFavoriteClick} disabled={!user}>
+                <Heart className="mr-2 h-5 w-5" /> {isFavorite ? 'Favorited' : 'Add to Favorites'}
               </Button>
-              <Button size="lg" variant="outline">
-                <PlusCircle className="mr-2 h-5 w-5" /> Add to Watchlist
+              <Button size="lg" variant={inWatchlist ? 'default' : 'outline'} onClick={handleWatchlistClick} disabled={!user}>
+                 {inWatchlist ? <CheckCircle className="mr-2 h-5 w-5" /> : <PlusCircle className="mr-2 h-5 w-5" />}
+                 {inWatchlist ? 'In Watchlist' : 'Add to Watchlist'}
               </Button>
             </div>
 
@@ -188,7 +223,7 @@ export default function TvShowDetailPage() {
             )}
         </div>
       </div>
-      {isWatchModalOpen && (
+      {isWatchModalOpen && showWithMediaType && (
         <WatchModal
             item={showWithMediaType}
             trailer={trailer}

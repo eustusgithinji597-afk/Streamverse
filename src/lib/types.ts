@@ -115,3 +115,19 @@ export interface WatchHistoryItem {
   watchedAt: Timestamp;
   mediaItem: MediaItem;
 }
+
+export interface Favorite {
+  id: string; // Document ID is mediaId
+  userId: string;
+  mediaType: 'movie' | 'tv';
+  addedAt: Timestamp;
+  mediaItem: MediaItem;
+}
+
+export interface WatchlistItem {
+  id: string; // Document ID is mediaId
+  userId: string;
+  mediaType: 'movie' | 'tv';
+  addedAt: Timestamp;
+  mediaItem: MediaItem;
+}
