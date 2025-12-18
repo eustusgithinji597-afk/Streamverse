@@ -10,7 +10,7 @@ import type {
 } from "./types";
 
 const BASE_URL = "https://api.themoviedb.org/3";
-const API_KEY = "YOUR_TMDB_API_KEY_HERE";
+const API_KEY = process.env.NEXT_PUBLIC_TMDB_API_KEY;
 
 async function fetchFromTmdb<T>(
   endpoint: string,
@@ -141,7 +141,7 @@ export async function discoverMedia(
     return {
       page: 1,
       results: combinedResults,
-      total_pages: movies.total_pages + tvShows.total_pages,
+      total_pages: movies.total_pages + tvShows.total_results,
       total_results: movies.total_results + tvShows.total_results
     }
   }
