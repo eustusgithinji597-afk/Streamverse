@@ -10,10 +10,12 @@ import {
   doc,
   setDoc,
   deleteDoc,
-  getDoc
+  getDoc,
+  updateDoc
 } from "firebase/firestore";
-import { db } from "./firebase";
+import { db, auth } from "./firebase";
 import type { Comment, Rating, WatchHistoryItem, MediaItem, Favorite, WatchlistItem } from "./types";
+import { updateProfile, deleteUser } from "firebase/auth";
 import type { User } from "firebase/auth";
 
 // --- Comments ---
@@ -198,3 +200,32 @@ export const toggleWatchlist = async (userId: string, mediaItem: MediaItem) => {
     });
   }
 }
+
+// --- User Profile ---
+
+export const updateUserProfile = async (user: User, displayName: string) => {
+    // Update Firebase Auth profile
+    await updateProfile(user, { displayName });
+
+    // Update Firestore user document
+    const userDocRef = doc(db, "users", user.uid);
+    await updateDoc(userDocRef, { displayName });
+};
+
+export const deleteUserAccount = async (user: User) => {
+    // Delete Firestore user document
+    const userDocRef = doc(db, "users", user.uid);
+    await deleteDoc(userDocRef);
+    
+    // This is a placeholder for deleting subcollections. In a real app,
+    // you would need a Cloud Function to recursively delete subcollections like
+    // favorites, watchlist, etc.
+
+    // Delete user from Firebase Auth
+    if (auth.currentUser && auth.currentUser.uid === user.uid) {
+        await deleteUser(auth.currentUser);
+    } else {
+        // This case should ideally not happen if the user is deleting their own account
+        throw new Error("Cannot delete another user's account.");
+    }
+};
