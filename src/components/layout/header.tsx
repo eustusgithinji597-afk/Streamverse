@@ -16,7 +16,8 @@ export default function Header() {
           <Clapperboard className="h-6 w-6 text-primary" />
           <span className="font-bold sm:inline-block">Streamverse</span>
         </Link>
-        {isTmdbApiKeyMissing ? (
+        <div className="flex flex-1 items-center justify-end space-x-2 md:space-x-4">
+          {isTmdbApiKeyMissing ? (
             <div className="flex-1 overflow-hidden">
                 <Alert variant="destructive" className="py-2 px-4 h-auto">
                     <Terminal className="h-4 w-4" />
@@ -26,16 +27,17 @@ export default function Header() {
                     </AlertDescription>
                 </Alert>
             </div>
-        ) : (
-          <div className="flex flex-1 items-center justify-end space-x-2 md:space-x-4">
-            <div className="flex-1 md:grow-0">
-              <SearchBar />
-            </div>
-            <FilterSheet />
+          ) : (
+            <>
+              <div className="flex-1 md:grow-0">
+                <SearchBar />
+              </div>
+              <FilterSheet />
+            </>
+          )}
+           <div className="ml-2">
+            <UserNav />
           </div>
-        )}
-        <div className="ml-2">
-            {/* <UserNav /> */}
         </div>
       </div>
     </header>

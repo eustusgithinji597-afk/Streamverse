@@ -18,9 +18,11 @@ async function fetchFromTmdb<T>(
   revalidate = 3600
 ): Promise<T> {
   if (!API_KEY || API_KEY === 'YOUR_TMDB_API_KEY_HERE') {
-    throw new Error(
-      "NEXT_PUBLIC_TMDB_API_KEY is not defined in environment variables. Please get a key from https://www.themoviedb.org/documentation/api and add it to your .env file."
+    console.warn(
+      "TMDB API key is not defined in environment variables. Returning empty data. Please get a key from https://www.themoviedb.org/documentation/api and add it to your .env file as NEXT_PUBLIC_TMDB_API_KEY."
     );
+    // Return a default structure that matches the expected response shape to avoid breaking the app
+    return { page: 1, results: [], total_pages: 1, total_results: 0 } as unknown as T;
   }
 
   const url = new URL(`${BASE_URL}${endpoint}`);

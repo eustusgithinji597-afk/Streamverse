@@ -12,8 +12,22 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Terminal } from "lucide-react";
 
 export default async function Home() {
-  // Check for TMDB API Key
-  if (!process.env.NEXT_PUBLIC_TMDB_API_KEY || process.env.NEXT_PUBLIC_TMDB_API_KEY === 'YOUR_TMDB_API_KEY_HERE') {
+  // Fetch all data in parallel for performance
+  const [trendingWeekly, trendingDaily, popularMovies, topRatedMovies, popularTvShows] =
+    await Promise.all([
+      getTrending("movie", "week"),
+      getTrending("all", "day"),
+      getPopularMovies(),
+      getTopRatedMovies(),
+      getPopularTvShows(),
+    ]);
+
+  const heroMovie = trendingWeekly.results[0] as Movie | undefined;
+  
+  // Check for TMDB API Key if there are no results
+  const isApiKeyMissing = trendingWeekly.results.length === 0 && trendingDaily.results.length === 0;
+
+  if (isApiKeyMissing) {
     return (
       <div className="container max-w-screen-2xl py-8">
         <Alert variant="destructive">
@@ -27,18 +41,6 @@ export default async function Home() {
       </div>
     );
   }
-
-  // Fetch all data in parallel for performance
-  const [trendingWeekly, trendingDaily, popularMovies, topRatedMovies, popularTvShows] =
-    await Promise.all([
-      getTrending("movie", "week"),
-      getTrending("all", "day"),
-      getPopularMovies(),
-      getTopRatedMovies(),
-      getPopularTvShows(),
-    ]);
-
-  const heroMovie = trendingWeekly.results[0] as Movie | undefined;
 
   return (
     <div className="flex flex-col">
