@@ -9,6 +9,8 @@ export const getAuthErrorMessage = (code: string): string => {
       return "Password must be at least 6 characters.";
     case "auth/popup-closed-by-user":
       return "Google sign-in was cancelled.";
+    case "auth/unauthorized-domain":
+      return "This domain is not authorized for sign-in. Please add 'localhost' to the authorized domains in your Firebase project settings.";
     default:
       return "Something went wrong. Please try again.";
   }
