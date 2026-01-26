@@ -1,41 +1,17 @@
 'use client';
 
-import { auth, googleProvider, db } from '@/lib/firebase';
-import { signInWithPopup } from 'firebase/auth';
-import { doc, setDoc, serverTimestamp } from 'firebase/firestore';
-import { useRouter } from 'next/navigation';
+import { auth, googleProvider } from '@/lib/firebase';
+import { signInWithRedirect } from 'firebase/auth';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
 import { getAuthErrorMessage } from '@/lib/auth-errors';
 
 export default function LoginPage() {
   const { toast } = useToast();
-  const router = useRouter();
 
   const handleGoogleSignIn = async () => {
     try {
-      const result = await signInWithPopup(auth, googleProvider);
-      const user = result.user;
-
-      // This is a good place to create a user document in Firestore if it doesn't exist
-      const userRef = doc(db, 'users', user.uid);
-      await setDoc(
-        userRef,
-        {
-          displayName: user.displayName,
-          email: user.email,
-          photoURL: user.photoURL,
-          authProvider: user.providerData[0]?.providerId || 'google.com',
-          lastLogin: serverTimestamp(),
-        },
-        { merge: true }
-      );
-
-      toast({
-        title: 'Signed In!',
-        description: `Welcome back, ${user.displayName}!`,
-      });
-      router.push('/');
+      await signInWithRedirect(auth, googleProvider);
     } catch (error: any) {
       console.error('Error during sign-in:', error);
       toast({
