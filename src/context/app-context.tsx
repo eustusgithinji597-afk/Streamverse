@@ -1,14 +1,14 @@
 
 "use client";
 
-import { auth, db } from "@/lib/firebase";
+import { auth } from "@/lib/firebase";
 import type { User } from "firebase/auth";
 import { onAuthStateChanged, getRedirectResult } from 'firebase/auth';
-import { doc, setDoc, serverTimestamp } from 'firebase/firestore';
 import { createContext, useContext, type ReactNode, useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useToast } from "@/hooks/use-toast";
 import { getAuthErrorMessage } from "@/lib/auth-errors";
+import { createUserProfileDocument } from "@/lib/user";
 
 
 interface AppContextType {
@@ -35,18 +35,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         if (result) {
           // User has successfully signed in.
           const user = result.user;
-          const userRef = doc(db, "users", user.uid);
-          await setDoc(
-            userRef,
-            {
-              displayName: user.displayName,
-              email: user.email,
-              photoURL: user.photoURL,
-              authProvider: user.providerData[0]?.providerId || 'google.com',
-              lastLogin: serverTimestamp(),
-            },
-            { merge: true }
-          );
+          await createUserProfileDocument(user);
 
           toast({
             title: "Signed In!",
