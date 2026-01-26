@@ -35,7 +35,7 @@ export default async function Home() {
           <AlertTitle>TMDB API Key Missing</AlertTitle>
           <AlertDescription>
             <p>The application is missing the API key for The Movie Database (TMDB).</p>
-            <p className="mt-2">Please obtain a free API key from <a href="https://www.themoviedb.org/signup" target="_blank" rel="noopener noreferrer" className="underline font-semibold">themoviedb.org</a>, then add it to your <strong>.env</strong> file as <code>NEXT_PUBLIC_TMDB_API_KEY</code>.</p>
+            <p className="mt-2">Please obtain a free API key from <a href="https://www.themoviedb.org/signup" target="_blank" rel="noopener noreferrer" className="underline font-semibold">themoviedb.org</a>, then add it to your <strong>src/lib/tmdb.ts</strong> file.</p>
           </AlertDescription>
         </Alert>
       </div>

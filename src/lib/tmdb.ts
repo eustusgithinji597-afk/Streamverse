@@ -10,7 +10,7 @@ import type {
 } from "./types";
 
 const BASE_URL = "https://api.themoviedb.org/3";
-const API_KEY = process.env.NEXT_PUBLIC_TMDB_API_KEY;
+const API_KEY = "YOUR_TMDB_API_KEY_HERE";
 
 async function fetchFromTmdb<T>(
   endpoint: string,
@@ -19,7 +19,7 @@ async function fetchFromTmdb<T>(
 ): Promise<T> {
   if (!API_KEY || API_KEY === 'YOUR_TMDB_API_KEY_HERE') {
     console.warn(
-      "TMDB API key is not defined in environment variables. Returning empty data. Please get a key from https://www.themoviedb.org/documentation/api and add it to your .env file as NEXT_PUBLIC_TMDB_API_KEY."
+      "TMDB API key is not defined in src/lib/tmdb.ts. Returning empty data. Please get a key from https://www.themoviedb.org/documentation/api and add it to your src/lib/tmdb.ts file."
     );
     // Return a default structure that matches the expected response shape to avoid breaking the app
     return { page: 1, results: [], total_pages: 1, total_results: 0 } as unknown as T;

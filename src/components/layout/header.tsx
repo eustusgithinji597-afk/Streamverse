@@ -7,7 +7,7 @@ import { FilterSheet } from "../filter/filter-sheet";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 
 export default function Header() {
-  const isTmdbApiKeyMissing = !process.env.NEXT_PUBLIC_TMDB_API_KEY || process.env.NEXT_PUBLIC_TMDB_API_KEY === 'YOUR_TMDB_API_KEY_HERE';
+  const isTmdbApiKeyMissing = false; // This will be handled by the fetch function directly
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-border/40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
@@ -23,7 +23,7 @@ export default function Header() {
                     <Terminal className="h-4 w-4" />
                     <AlertTitle className="text-xs">TMDB API Key Missing</AlertTitle>
                     <AlertDescription className="text-xs hidden md:block">
-                        Please add your TMDB API key to the <strong>.env</strong> file.
+                        Please add your TMDB API key to the <strong>src/lib/tmdb.ts</strong> file.
                     </AlertDescription>
                 </Alert>
             </div>

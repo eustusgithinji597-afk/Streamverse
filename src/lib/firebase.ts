@@ -5,12 +5,12 @@ import { getFirestore } from "firebase/firestore";
 import { getStorage } from "firebase/storage";
 
 const firebaseConfig = {
-  apiKey: "YOUR_FIREBASE_API_KEY",
-  authDomain: "YOUR_FIREBASE_AUTH_DOMAIN",
-  projectId: "YOUR_FIREBASE_PROJECT_ID",
-  storageBucket: "YOUR_FIREBASE_STORAGE_BUCKET",
-  messagingSenderId: "YOUR_FIREBASE_MESSAGING_SENDER_ID",
-  appId: "YOUR_FIREBASE_APP_ID",
+  apiKey: "AIzaSyBXp5kzshbWMGxvDCHD8aib3oWVAPDiMeg",
+  authDomain: "studio-6861674746-747cb.firebaseapp.com",
+  projectId: "studio-6861674746-747cb",
+  storageBucket: "studio-6861674746-747cb.appspot.com",
+  messagingSenderId: "521010108578",
+  appId: "1:521010108578:web:ad97fc976be98a31fb5ffb",
 };
 
 const app = !getApps().length ? initializeApp(firebaseConfig) : getApp();
