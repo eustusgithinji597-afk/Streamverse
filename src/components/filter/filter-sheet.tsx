@@ -46,8 +46,12 @@ export function FilterSheet() {
         getGenres('movie'),
         getGenres('tv'),
       ]);
-      setMovieGenres(movies.genres);
-      setTvGenres(tv.genres);
+      if (movies?.genres) {
+        setMovieGenres(movies.genres);
+      }
+      if (tv?.genres) {
+        setTvGenres(tv.genres);
+      }
     }
     fetchGenres();
   }, []);
