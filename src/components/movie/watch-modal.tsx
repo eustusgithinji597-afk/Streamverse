@@ -8,6 +8,7 @@ import {
   DialogTitle,
   DialogDescription,
 } from '@/components/ui/dialog';
+import { useApp } from '@/context/app-context';
 import { useComments } from '@/hooks/use-comments';
 import { useRatings } from '@/hooks/use-ratings';
 import type { MediaItem, Video } from '@/lib/types';
@@ -23,6 +24,7 @@ interface WatchModalProps {
 }
 
 export function WatchModal({ item, trailer, isOpen, onClose }: WatchModalProps) {
+  const { user } = useApp();
   // Fetch comments and ratings
   const { comments } = useComments(String(item.id), item.media_type);
   const { averageRating } = useRatings(String(item.id), item.media_type);
@@ -62,7 +64,9 @@ export function WatchModal({ item, trailer, isOpen, onClose }: WatchModalProps) 
             <div className="space-y-6 py-4">
                 <div className="p-4 bg-muted/50 rounded-lg">
                     <h3 className="text-lg font-semibold mb-2">Rate this {item.media_type}</h3>
-                    <p className="text-sm text-muted-foreground">Authentication has been removed. Cannot post rating.</p>
+                    <p className="text-sm text-muted-foreground">
+                      {user ? 'Rating functionality is coming soon.' : 'Please log in to rate this item.'}
+                    </p>
                     <div className="text-sm text-muted-foreground mt-2">
                         Average rating: {averageRating.toFixed(1)} / 10
                     </div>
@@ -70,7 +74,9 @@ export function WatchModal({ item, trailer, isOpen, onClose }: WatchModalProps) 
 
               <div className='space-y-4'>
                 <h3 className="text-lg font-semibold">Comments ({comments.length})</h3>
-                <p className="text-sm text-muted-foreground">Authentication has been removed. Cannot post comment.</p>
+                <p className="text-sm text-muted-foreground">
+                  {user ? 'Commenting functionality is coming soon.' : 'Please log in to post a comment.'}
+                </p>
 
                 <div className="space-y-4">
                   {comments.map((comment) => (

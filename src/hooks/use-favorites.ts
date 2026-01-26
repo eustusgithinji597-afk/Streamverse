@@ -10,7 +10,7 @@ export function useFavorites(mediaItem: MediaItem | null = null) {
   const [loading, setLoading] = useState(false);
 
   const toggleFavorite = async () => {
-    console.log("Authentication has been removed. Cannot toggle favorite.");
+    // This feature will be implemented later.
   };
 
   return { favorites, isFavorite, toggleFavorite, loading };

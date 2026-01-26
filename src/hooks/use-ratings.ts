@@ -26,7 +26,7 @@ export const useRatings = (mediaId: string, mediaType: "movie" | "tv") => {
   };
 
   const postRating = async (rating: number) => {
-    console.log("Authentication has been removed. Cannot post rating.");
+    // This feature will be implemented later.
   };
 
   return { ratings, averageRating, getUserRating, postRating };

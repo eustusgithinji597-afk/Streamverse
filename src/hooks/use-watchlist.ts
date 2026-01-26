@@ -10,7 +10,7 @@ export function useWatchlist(mediaItem: MediaItem | null = null) {
   const [loading, setLoading] = useState(false);
 
   const toggleWatchlist = async () => {
-    console.log("Authentication has been removed. Cannot toggle watchlist.");
+    // This feature will be implemented later.
   };
 
   return { watchlist, inWatchlist, toggleWatchlist, loading };

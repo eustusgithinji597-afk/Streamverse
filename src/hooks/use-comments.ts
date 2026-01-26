@@ -19,8 +19,7 @@ export const useComments = (mediaId: string, mediaType: "movie" | "tv") => {
   }, [mediaId, mediaType]);
 
   const postComment = async () => {
-    // Auth code removed
-    console.log("Authentication has been removed. Cannot post comment.");
+    // This feature will be implemented later.
   };
 
   return { comments, postComment };
