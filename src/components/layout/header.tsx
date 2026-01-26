@@ -1,14 +1,11 @@
 
 import Link from "next/link";
-import { Clapperboard, Terminal } from "lucide-react";
+import { Clapperboard } from "lucide-react";
 import UserNav from "./user-nav";
 import { SearchBar } from "../search/search-bar";
 import { FilterSheet } from "../filter/filter-sheet";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 
 export default function Header() {
-  const isTmdbApiKeyMissing = false; // This will be handled by the fetch function directly
-
   return (
     <header className="sticky top-0 z-50 w-full border-b border-border/40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
       <div className="container flex h-16 max-w-screen-2xl items-center">
@@ -17,25 +14,11 @@ export default function Header() {
           <span className="font-bold sm:inline-block">Streamverse</span>
         </Link>
         <div className="flex flex-1 items-center justify-end space-x-2 md:space-x-4">
-          {isTmdbApiKeyMissing ? (
-            <div className="flex-1 overflow-hidden">
-                <Alert variant="destructive" className="py-2 px-4 h-auto">
-                    <Terminal className="h-4 w-4" />
-                    <AlertTitle className="text-xs">TMDB API Key Missing</AlertTitle>
-                    <AlertDescription className="text-xs hidden md:block">
-                        Please add your TMDB API key to the <strong>src/lib/tmdb.ts</strong> file.
-                    </AlertDescription>
-                </Alert>
-            </div>
-          ) : (
-            <>
-              <div className="flex-1 md:grow-0">
-                <SearchBar />
-              </div>
-              <FilterSheet />
-            </>
-          )}
-           <div className="ml-2">
+          <div className="flex-1 md:grow-0">
+            <SearchBar />
+          </div>
+          <FilterSheet />
+          <div className="ml-2">
             <UserNav />
           </div>
         </div>

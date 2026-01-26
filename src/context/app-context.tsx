@@ -1,8 +1,10 @@
 
 "use client";
 
+import { auth } from "@/lib/firebase";
 import type { User } from "firebase/auth";
-import { createContext, useContext, type ReactNode } from "react";
+import { onAuthStateChanged } from 'firebase/auth';
+import { createContext, useContext, type ReactNode, useState, useEffect } from "react";
 
 interface AppContextType {
   user: User | null;
@@ -11,12 +13,24 @@ interface AppContextType {
 
 const AppContext = createContext<AppContextType>({
   user: null,
-  loading: false, // Set loading to false as we are not fetching auth state anymore
+  loading: true,
 });
 
 export function AppProvider({ children }: { children: ReactNode }) {
+  const [user, setUser] = useState<User | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, (user) => {
+      setUser(user);
+      setLoading(false);
+    });
+
+    return () => unsubscribe();
+  }, []);
+  
   return (
-    <AppContext.Provider value={{ user: null, loading: false }}>
+    <AppContext.Provider value={{ user, loading }}>
       {children}
     </AppContext.Provider>
   );
