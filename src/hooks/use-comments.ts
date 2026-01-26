@@ -2,9 +2,8 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { getComments, addComment } from "@/lib/firestore";
+import { getComments } from "@/lib/firestore";
 import type { Comment } from "@/lib/types";
-import type { User } from "firebase/auth";
 
 export const useComments = (mediaId: string, mediaType: "movie" | "tv") => {
   const [comments, setComments] = useState<Comment[]>([]);
@@ -19,9 +18,9 @@ export const useComments = (mediaId: string, mediaType: "movie" | "tv") => {
     return () => unsubscribe();
   }, [mediaId, mediaType]);
 
-  const postComment = async (user: User, comment: string) => {
-    if (!user) throw new Error("User must be logged in to comment.");
-    await addComment(user, mediaId, mediaType, comment);
+  const postComment = async () => {
+    // Auth code removed
+    console.log("Authentication has been removed. Cannot post comment.");
   };
 
   return { comments, postComment };

@@ -2,7 +2,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { getRatings, setRating } from "@/lib/firestore";
+import { getRatings } from "@/lib/firestore";
 import type { Rating } from "@/lib/types";
 
 export const useRatings = (mediaId: string, mediaType: "movie" | "tv") => {
@@ -22,11 +22,11 @@ export const useRatings = (mediaId: string, mediaType: "movie" | "tv") => {
       : 0;
 
   const getUserRating = (userId: string): number | undefined => {
-    return ratings.find((r) => r.userId === userId)?.rating;
+    return undefined;
   };
 
-  const postRating = async (userId: string, rating: number) => {
-    await setRating(userId, mediaId, mediaType, rating);
+  const postRating = async (rating: number) => {
+    console.log("Authentication has been removed. Cannot post rating.");
   };
 
   return { ratings, averageRating, getUserRating, postRating };
