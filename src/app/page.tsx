@@ -1,6 +1,7 @@
 
 import { HeroSection } from "@/components/movie/hero-section";
 import { MovieCarousel } from "@/components/movie/movie-carousel";
+import { AdPlaceholder } from "@/components/movie/ad-placeholder";
 import {
   getPopularMovies,
   getTopRatedMovies,
@@ -51,16 +52,21 @@ export default async function Home() {
           items={trendingDaily.results}
           mediaType="all"
         />
+        
         <MovieCarousel
           title="Popular Movies"
           items={popularMovies.results}
           mediaType="movie"
         />
+
+        <AdPlaceholder />
+
         <MovieCarousel
           title="Popular TV Shows"
           items={popularTvShows.results}
           mediaType="tv"
         />
+        
         <MovieCarousel
           title="Top Rated Movies"
           items={topRatedMovies.results}
