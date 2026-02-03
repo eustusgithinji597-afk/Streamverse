@@ -3,6 +3,7 @@ import "./globals.css";
 import { AppProvider } from "@/context/app-context";
 import Header from "@/components/layout/header";
 import { Toaster } from "@/components/ui/toaster";
+import Script from "next/script";
 
 export const metadata: Metadata = {
   title: "Streamverse",
@@ -23,6 +24,13 @@ export default function RootLayout({
         <link
           href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&display=swap"
           rel="stylesheet"
+        />
+        {/* Google AdSense Global Script - Replace with your own Client ID */}
+        <Script
+          async
+          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXXXXXXXXXX"
+          crossOrigin="anonymous"
+          strategy="afterInteractive"
         />
       </head>
       <body className="font-body bg-background text-foreground antialiased">
