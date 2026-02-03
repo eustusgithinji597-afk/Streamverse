@@ -1,16 +1,17 @@
-
 'use client';
 
 import { getMovieDetails } from "@/lib/tmdb";
 import Image from "next/image";
 import { notFound, useParams } from "next/navigation";
-import { Star, Clock, Calendar, PlayCircle, Film } from "lucide-react";
+import { Star, Clock, Calendar, PlayCircle, Film, Heart, Bookmark } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useEffect, useState } from "react";
 import type { MovieDetails, MediaItem, Video } from "@/lib/types";
 import { Skeleton } from "@/components/ui/skeleton";
 import { WatchModal } from "@/components/movie/watch-modal";
+import { useFavorites } from "@/hooks/use-favorites";
+import { useWatchlist } from "@/hooks/use-watchlist";
 
 export default function MovieDetailPage() {
   const params = useParams();
@@ -20,6 +21,8 @@ export default function MovieDetailPage() {
   const [trailer, setTrailer] = useState<Video | null>(null);
 
   const movieWithMediaType: MediaItem | null = movie ? { ...movie, media_type: 'movie' } : null;
+  const { isFavorite, toggleFavorite } = useFavorites(movieWithMediaType);
+  const { inWatchlist, toggleWatchlist } = useWatchlist(movieWithMediaType);
 
   useEffect(() => {
     const fetchMovie = async () => {
@@ -67,7 +70,6 @@ export default function MovieDetailPage() {
             fill
             className="object-cover object-top"
             priority
-            data-ai-hint="movie backdrop"
           />
         )}
         <div className="absolute inset-0 bg-gradient-to-t from-background via-background/80 to-transparent" />
@@ -82,7 +84,6 @@ export default function MovieDetailPage() {
                 alt={movie.title}
                 fill
                 className="object-cover"
-                data-ai-hint="movie poster"
               />
             )}
           </div>
@@ -111,8 +112,22 @@ export default function MovieDetailPage() {
 
         <div className="mt-8 space-y-8">
             <div className="flex flex-wrap items-center gap-4">
+              <Button size="lg" onClick={() => setIsWatchModalOpen(true)}>
+                <PlayCircle className="mr-2 h-5 w-5" /> Play
+              </Button>
+              <Button size="lg" variant="outline" onClick={toggleFavorite}>
+                <Heart className={`mr-2 h-5 w-5 ${isFavorite ? 'fill-primary text-primary' : ''}`} /> 
+                {isFavorite ? 'Favorited' : 'Favorite'}
+              </Button>
+              <Button size="lg" variant="outline" onClick={toggleWatchlist}>
+                <Bookmark className={`mr-2 h-5 w-5 ${inWatchlist ? 'fill-primary text-primary' : ''}`} /> 
+                {inWatchlist ? 'In Watchlist' : 'Watchlist'}
+              </Button>
+            </div>
+
+            <div className="flex flex-wrap gap-2">
               {movie.genres.map((genre) => (
-                <Badge key={genre.id} variant="outline">
+                <Badge key={genre.id} variant="secondary">
                   {genre.name}
                 </Badge>
               ))}
@@ -121,17 +136,6 @@ export default function MovieDetailPage() {
             <div className="max-w-3xl space-y-4">
                 <h2 className="text-2xl font-semibold">Overview</h2>
                 <p className="leading-relaxed text-muted-foreground">{movie.overview}</p>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-4 pt-4">
-               <Button size="lg" onClick={() => setIsWatchModalOpen(true)}>
-                <PlayCircle className="mr-2 h-5 w-5" /> Play
-              </Button>
-              {trailer && (
-                 <Button size="lg" variant="secondary" onClick={() => setIsWatchModalOpen(true)}>
-                    <Film className="mr-2 h-5 w-5" /> Watch Trailer
-                </Button>
-              )}
             </div>
 
             {watchProviders && (
@@ -143,32 +147,6 @@ export default function MovieDetailPage() {
                                 <h3 className="text-lg font-semibold mb-2">Stream</h3>
                                 <div className="flex flex-wrap gap-4">
                                     {watchProviders.flatrate.map(p => (
-                                        <a key={p.provider_id} href={watchProviders.link} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 p-2 pr-3 bg-muted rounded-lg hover:bg-muted/80 transition-colors">
-                                            <Image src={`https://image.tmdb.org/t/p/w45${p.logo_path}`} alt={p.provider_name} width={32} height={32} className="rounded-md" />
-                                            <span className="text-sm font-medium">{p.provider_name}</span>
-                                        </a>
-                                    ))}
-                                </div>
-                            </div>
-                        )}
-                        {watchProviders.buy && (
-                            <div>
-                                <h3 className="text-lg font-semibold mb-2">Buy</h3>
-                                <div className="flex flex-wrap gap-4">
-                                    {watchProviders.buy.map(p => (
-                                        <a key={p.provider_id} href={watchProviders.link} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 p-2 pr-3 bg-muted rounded-lg hover:bg-muted/80 transition-colors">
-                                            <Image src={`https://image.tmdb.org/t/p/w45${p.logo_path}`} alt={p.provider_name} width={32} height={32} className="rounded-md" />
-                                            <span className="text-sm font-medium">{p.provider_name}</span>
-                                        </a>
-                                    ))}
-                                </div>
-                            </div>
-                        )}
-                         {watchProviders.rent && (
-                            <div>
-                                <h3 className="text-lg font-semibold mb-2">Rent</h3>
-                                <div className="flex flex-wrap gap-4">
-                                    {watchProviders.rent.map(p => (
                                         <a key={p.provider_id} href={watchProviders.link} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 p-2 pr-3 bg-muted rounded-lg hover:bg-muted/80 transition-colors">
                                             <Image src={`https://image.tmdb.org/t/p/w45${p.logo_path}`} alt={p.provider_name} width={32} height={32} className="rounded-md" />
                                             <span className="text-sm font-medium">{p.provider_name}</span>

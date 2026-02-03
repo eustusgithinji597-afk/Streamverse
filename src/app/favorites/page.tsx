@@ -1,13 +1,17 @@
-
 'use client';
 
 import { useApp } from '@/context/app-context';
+import { useFavorites } from '@/hooks/use-favorites';
+import { MovieCard } from '@/components/movie/movie-card';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import { Skeleton } from '@/components/ui/skeleton';
 
 export default function FavoritesPage() {
-  const { user, loading } = useApp();
+  const { user, loading: authLoading } = useApp();
+  const { favorites, loading: favsLoading } = useFavorites();
+
+  const loading = authLoading || favsLoading;
 
   return (
     <div className="container max-w-screen-2xl py-8">
@@ -22,14 +26,7 @@ export default function FavoritesPage() {
             </div>
           ))}
         </div>
-      ) : user ? (
-        <div className="mt-8 flex min-h-[50vh] flex-col items-center justify-center rounded-lg border-2 border-dashed border-muted-foreground/30 p-12 text-center">
-          <h3 className="text-xl font-semibold">No favorites yet</h3>
-          <p className="mt-2 text-sm text-muted-foreground">
-            Your favorite movies and TV shows will appear here.
-          </p>
-        </div>
-      ) : (
+      ) : !user ? (
         <div className="mt-8 flex min-h-[50vh] flex-col items-center justify-center rounded-lg border-2 border-dashed border-muted-foreground/30 p-12 text-center">
           <h3 className="text-xl font-semibold">Please log in</h3>
           <p className="mt-2 text-sm text-muted-foreground">
@@ -38,6 +35,19 @@ export default function FavoritesPage() {
           <Button asChild className="mt-6">
             <Link href="/login">Login</Link>
           </Button>
+        </div>
+      ) : favorites.length > 0 ? (
+        <div className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-7">
+          {favorites.map((fav) => (
+            <MovieCard key={fav.id} item={fav.mediaItem} mediaType={fav.mediaType} />
+          ))}
+        </div>
+      ) : (
+        <div className="mt-8 flex min-h-[50vh] flex-col items-center justify-center rounded-lg border-2 border-dashed border-muted-foreground/30 p-12 text-center">
+          <h3 className="text-xl font-semibold">No favorites yet</h3>
+          <p className="mt-2 text-sm text-muted-foreground">
+            Click the heart icon on any movie or show to save it here.
+          </p>
         </div>
       )}
     </div>
