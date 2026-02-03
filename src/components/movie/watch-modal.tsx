@@ -16,6 +16,7 @@ import { formatDistanceToNow } from 'date-fns';
 import { ScrollArea } from '../ui/scroll-area';
 import { useEffect } from 'react';
 import { addToHistory } from '@/lib/firestore';
+import { Star } from 'lucide-react';
 
 interface WatchModalProps {
   item: MediaItem;
