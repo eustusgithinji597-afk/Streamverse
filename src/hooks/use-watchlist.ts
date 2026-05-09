@@ -38,7 +38,7 @@ export function useWatchlist(mediaItem: MediaItem | null = null) {
     });
 
     return () => unsubscribe();
-  }, [user, mediaItem]);
+  }, [user?.uid, mediaItem?.id]);
 
   const toggleWatchlist = async () => {
     if (!user) {

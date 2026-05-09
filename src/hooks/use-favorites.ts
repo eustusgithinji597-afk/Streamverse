@@ -38,7 +38,7 @@ export function useFavorites(mediaItem: MediaItem | null = null) {
     });
 
     return () => unsubscribe();
-  }, [user, mediaItem]);
+  }, [user?.uid, mediaItem?.id]);
 
   const toggleFavorite = async () => {
     if (!user) {

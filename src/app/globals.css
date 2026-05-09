@@ -66,3 +66,13 @@
     @apply bg-background text-foreground;
   }
 }
+
+@layer components {
+  .adsbygoogle-container {
+    @apply w-full block;
+  }
+  
+  .adsbygoogle {
+    @apply block;
+  }
+}

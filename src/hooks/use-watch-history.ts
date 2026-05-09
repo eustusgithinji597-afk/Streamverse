@@ -31,7 +31,7 @@ export function useWatchHistory() {
     });
 
     return () => unsubscribe();
-  }, [user]);
+  }, [user?.uid]);
 
   return { history, loading };
 }

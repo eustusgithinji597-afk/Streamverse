@@ -10,7 +10,7 @@ import type {
 } from "./types";
 
 const BASE_URL = "https://api.themoviedb.org/3";
-const API_KEY = "f3291b237edb181fdbed9d3fdc66f768";
+const API_KEY: string = "f3291b237edb181fdbed9d3fdc66f768";
 
 async function fetchFromTmdb<T>(
   endpoint: string,

@@ -10,7 +10,11 @@ import {
   signInWithEmailAndPassword,
   updateProfile,
 } from 'firebase/auth';
+import { Loader2 } from 'lucide-react';
 import { auth } from '@/lib/firebase';
+import { getAuthErrorMessage } from '@/lib/auth-errors';
+import { createUserProfileDocument } from '@/lib/user';
+import { useToast } from '@/hooks/use-toast';
 import { Button } from '@/components/ui/button';
 import {
   Form,
@@ -21,16 +25,10 @@ import {
   FormMessage,
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
-import { useToast } from '@/hooks/use-toast';
-import { getAuthErrorMessage } from '@/lib/auth-errors';
-import { Loader2 } from 'lucide-react';
-import { createUserProfileDocument } from '@/lib/user';
 
 const formSchema = z.object({
   email: z.string().email({ message: 'Please enter a valid email.' }),
-  password: z
-    .string()
-    .min(6, { message: 'Password must be at least 6 characters.' }),
+  password: z.string().min(6, { message: 'Password must be at least 6 characters.' }),
   displayName: z.string().optional(),
 });
 
@@ -56,9 +54,11 @@ export function AuthForm({ mode }: AuthFormProps) {
 
   const onSubmit = async (values: AuthFormValues) => {
     setLoading(true);
+
     try {
       if (mode === 'signup') {
         const { displayName, email, password } = values;
+
         if (!displayName) {
           form.setError('displayName', {
             type: 'manual',
@@ -68,13 +68,8 @@ export function AuthForm({ mode }: AuthFormProps) {
           return;
         }
 
-        const userCredential = await createUserWithEmailAndPassword(
-          auth,
-          email,
-          password
-        );
+        const userCredential = await createUserWithEmailAndPassword(auth, email, password);
         await updateProfile(userCredential.user, { displayName });
-        
         await createUserProfileDocument(userCredential.user);
 
         toast({
@@ -82,19 +77,20 @@ export function AuthForm({ mode }: AuthFormProps) {
           description: "You've been successfully signed up.",
         });
         router.push('/');
-      } else {
-        // signin mode
-        const userCredential = await signInWithEmailAndPassword(
-          auth,
-          values.email,
-          values.password
-        );
-        toast({
-          title: 'Signed In!',
-          description: `Welcome back, ${userCredential.user.displayName}!`,
-        });
-        router.push('/');
+        return;
       }
+
+      const userCredential = await signInWithEmailAndPassword(
+        auth,
+        values.email,
+        values.password
+      );
+
+      toast({
+        title: 'Signed In!',
+        description: `Welcome back, ${userCredential.user.displayName}!`,
+      });
+      router.push('/');
     } catch (error: any) {
       console.error('Authentication error:', error);
       toast({
@@ -125,6 +121,7 @@ export function AuthForm({ mode }: AuthFormProps) {
             )}
           />
         )}
+
         <FormField
           control={form.control}
           name="email"
@@ -138,6 +135,7 @@ export function AuthForm({ mode }: AuthFormProps) {
             </FormItem>
           )}
         />
+
         <FormField
           control={form.control}
           name="password"
@@ -145,12 +143,13 @@ export function AuthForm({ mode }: AuthFormProps) {
             <FormItem>
               <FormLabel>Password</FormLabel>
               <FormControl>
-                <Input type="password" placeholder="••••••••" {...field} />
+                <Input type="password" placeholder="********" {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>
           )}
         />
+
         <Button type="submit" className="w-full" disabled={loading}>
           {loading ? (
             <Loader2 className="h-4 w-4 animate-spin" />

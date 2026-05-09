@@ -63,7 +63,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
 
     return () => unsubscribe();
-  }, [router, toast]);
+  }, []);
   
   return (
     <AppContext.Provider value={{ user, loading }}>

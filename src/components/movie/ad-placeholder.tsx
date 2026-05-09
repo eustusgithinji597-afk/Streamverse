@@ -41,10 +41,9 @@ export function AdPlaceholder({
       </div>
       
       {/* AdSense Unit */}
-      <div className="w-full">
+      <div className="w-full adsbygoogle-container">
         <ins
           className="adsbygoogle"
-          style={{ display: 'block' }}
           data-ad-client={adClient}
           data-ad-slot={adSlot}
           data-ad-format="auto"

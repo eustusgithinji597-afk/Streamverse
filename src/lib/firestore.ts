@@ -26,9 +26,9 @@ export const getComments = (
     orderBy("createdAt", "desc")
   );
 
-  return onSnapshot(q, (querySnapshot) => {
+  return onSnapshot(q, (querySnapshot: any) => {
     const comments: Comment[] = [];
-    querySnapshot.forEach((doc) => {
+    querySnapshot.forEach((doc: any) => {
       comments.push({ id: doc.id, ...doc.data() } as Comment);
     });
     callback(comments);
@@ -47,12 +47,52 @@ export const getRatings = (
     where("mediaType", "==", mediaType)
   );
 
-  return onSnapshot(q, (querySnapshot) => {
+  return onSnapshot(q, (querySnapshot: any) => {
     const ratings: Rating[] = [];
-    querySnapshot.forEach((doc) => {
+    querySnapshot.forEach((doc: any) => {
       ratings.push({ id: doc.id, ...doc.data() } as Rating);
     });
     callback(ratings);
+  });
+};
+
+export const upsertRating = (
+  userId: string,
+  mediaId: string,
+  mediaType: "movie" | "tv",
+  rating: number
+) => {
+  const ratingRef = doc(db, "ratings", `${userId}_${mediaType}_${mediaId}`);
+  return setDoc(
+    ratingRef,
+    {
+      userId,
+      mediaId,
+      mediaType,
+      rating,
+      createdAt: serverTimestamp(),
+    },
+    { merge: true }
+  );
+};
+
+export const addComment = (
+  userId: string,
+  userDisplayName: string,
+  userPhotoURL: string | null,
+  mediaId: string,
+  mediaType: "movie" | "tv",
+  comment: string
+) => {
+  const commentsRef = collection(db, "comments");
+  return addDoc(commentsRef, {
+    userId,
+    userDisplayName,
+    userPhotoURL,
+    mediaId,
+    mediaType,
+    comment,
+    createdAt: serverTimestamp(),
   });
 };
 
