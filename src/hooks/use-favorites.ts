@@ -27,15 +27,22 @@ export function useFavorites(mediaItem: MediaItem | null = null) {
       orderBy("addedAt", "desc")
     );
 
-    const unsubscribe = onSnapshot(q, (snapshot) => {
-      const favs = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Favorite));
-      setFavorites(favs);
-      
-      if (mediaItem) {
-        setIsFavorite(favs.some(f => String(f.id) === String(mediaItem.id)));
+    const unsubscribe = onSnapshot(
+      q,
+      (snapshot) => {
+        const favs = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Favorite));
+        setFavorites(favs);
+
+        if (mediaItem) {
+          setIsFavorite(favs.some(f => String(f.id) === String(mediaItem.id)));
+        }
+        setLoading(false);
+      },
+      (error) => {
+        console.error('Favorites subscription error:', error);
+        setLoading(false);
       }
-      setLoading(false);
-    });
+    );
 
     return () => unsubscribe();
   }, [user?.uid, mediaItem?.id]);

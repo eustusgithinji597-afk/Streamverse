@@ -12,11 +12,11 @@ function DiscoverResults() {
   const [results, setResults] = useState<MediaItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [title, setTitle] = useState('Discover');
+  const mediaType = (searchParams.get('media_type') as 'movie' | 'tv' | 'all') || 'all';
 
   useEffect(() => {
     const fetchDiscover = async () => {
       setLoading(true);
-      const mediaType = (searchParams.get('media_type') as 'movie' | 'tv' | 'all') || 'all';
       const genres = searchParams.get('genres');
       const year = searchParams.get('year');
       const rating = searchParams.get('rating');
@@ -29,15 +29,14 @@ function DiscoverResults() {
       }
       setTitle(pageTitle);
 
-      const filters: Record<string, any> = {
-        with_genres: genres,
-        first_air_date_year: mediaType === 'tv' ? year : undefined,
-        primary_release_year: mediaType === 'movie' ? year : undefined,
-        'vote_average.gte': rating,
-        sort_by: sortBy || 'popularity.desc',
-        with_origin_country: country,
-      };
-      
+      const filters: Record<string, any> = {};
+      if (genres) filters.with_genres = genres;
+      if (mediaType === 'tv' && year) filters.first_air_date_year = year;
+      if (mediaType === 'movie' && year) filters.primary_release_year = year;
+      if (rating) filters['vote_average.gte'] = rating;
+      filters.sort_by = sortBy || 'popularity.desc';
+      if (country && country !== 'any') filters.with_origin_country = country;
+
       const data = await discoverMedia(mediaType, filters);
       setResults(data.results);
       setLoading(false);
@@ -62,7 +61,7 @@ function DiscoverResults() {
       ) : results.length > 0 ? (
         <div className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-7">
           {results.map((item: MediaItem) => (
-            <MovieCard key={item.id} item={item} mediaType={item.media_type} />
+            <MovieCard key={item.id} item={item} mediaType={mediaType} />
           ))}
         </div>
       ) : (
@@ -78,9 +77,9 @@ function DiscoverResults() {
 }
 
 export default function DiscoverPage() {
-    return (
-        <Suspense fallback={<div>Loading...</div>}>
-            <DiscoverResults />
-        </Suspense>
-    )
+  return (
+    <Suspense fallback={<div>Loading...</div>}>
+      <DiscoverResults />
+    </Suspense>
+  );
 }

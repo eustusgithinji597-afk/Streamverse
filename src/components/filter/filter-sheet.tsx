@@ -28,12 +28,18 @@ export function FilterSheet() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [isOpen, setIsOpen] = useState(false);
+  const currentYear = new Date().getFullYear();
   
+  const initialMediaType = () => {
+    const value = searchParams.get('media_type');
+    return value === 'movie' || value === 'tv' || value === 'all' ? value : 'all';
+  };
+
   // Initialize state from URL params or defaults
-  const [mediaType, setMediaType] = useState<'movie' | 'tv' | 'all'>(searchParams.get('media_type') as 'movie' | 'tv' | 'all' || 'all');
+  const [mediaType, setMediaType] = useState<'movie' | 'tv' | 'all'>(initialMediaType);
   const [selectedGenres, setSelectedGenres] = useState<number[]>(searchParams.get('genres')?.split(',').map(Number) || []);
-  const [releaseYear, setReleaseYear] = useState<number[]>([Number(searchParams.get('year')) || 1980]);
-  const [userScore, setUserScore] = useState<number[]>([Number(searchParams.get('rating')) || 5]);
+  const [releaseYear, setReleaseYear] = useState<number[]>([Number(searchParams.get('year')) || currentYear]);
+  const [userScore, setUserScore] = useState<number[]>([Number(searchParams.get('rating')) || 0]);
   const [country, setCountry] = useState(searchParams.get('country') || 'any');
   const [sortBy, setSortBy] = useState(searchParams.get('sort_by') || 'popularity.desc');
 

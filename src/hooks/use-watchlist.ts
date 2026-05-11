@@ -27,15 +27,22 @@ export function useWatchlist(mediaItem: MediaItem | null = null) {
       orderBy("addedAt", "desc")
     );
 
-    const unsubscribe = onSnapshot(q, (snapshot) => {
-      const items = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as WatchlistItem));
-      setWatchlist(items);
-      
-      if (mediaItem) {
-        setInWatchlist(items.some(i => String(i.id) === String(mediaItem.id)));
+    const unsubscribe = onSnapshot(
+      q,
+      (snapshot) => {
+        const items = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as WatchlistItem));
+        setWatchlist(items);
+
+        if (mediaItem) {
+          setInWatchlist(items.some(i => String(i.id) === String(mediaItem.id)));
+        }
+        setLoading(false);
+      },
+      (error) => {
+        console.error('Watchlist subscription error:', error);
+        setLoading(false);
       }
-      setLoading(false);
-    });
+    );
 
     return () => unsubscribe();
   }, [user?.uid, mediaItem?.id]);

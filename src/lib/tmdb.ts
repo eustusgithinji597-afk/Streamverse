@@ -132,20 +132,40 @@ export async function discoverMedia(
     }
   }
 
-  if(mediaType === 'all') {
+  if (mediaType === 'all') {
+    const movieFilters = { ...formattedFilters };
+    const tvFilters = { ...formattedFilters };
+
+    if (formattedFilters.year) {
+      movieFilters.primary_release_year = formattedFilters.year;
+      tvFilters.first_air_date_year = formattedFilters.year;
+      delete movieFilters.year;
+      delete tvFilters.year;
+    }
+
     const [movies, tvShows] = await Promise.all([
-      fetchFromTmdb<PaginatedResponse<Movie>>('/discover/movie', formattedFilters),
-      fetchFromTmdb<PaginatedResponse<TVShow>>('/discover/tv', formattedFilters),
+      fetchFromTmdb<PaginatedResponse<Movie>>('/discover/movie', movieFilters),
+      fetchFromTmdb<PaginatedResponse<TVShow>>('/discover/tv', tvFilters),
     ]);
-    
-    const combinedResults = [...movies.results, ...tvShows.results].sort((a,b) => b.popularity - a.popularity);
+
+    const movieResults = movies.results.map((movie) => ({
+      ...movie,
+      media_type: 'movie' as const,
+    }));
+
+    const tvResults = tvShows.results.map((show) => ({
+      ...show,
+      media_type: 'tv' as const,
+    }));
+
+    const combinedResults = [...movieResults, ...tvResults].sort((a, b) => b.popularity - a.popularity);
 
     return {
       page: 1,
       results: combinedResults,
-      total_pages: movies.total_pages + tvShows.total_results,
-      total_results: movies.total_results + tvShows.total_results
-    }
+      total_pages: Math.max(movies.total_pages, tvShows.total_pages),
+      total_results: movies.total_results + tvShows.total_results,
+    };
   }
   
   return fetchFromTmdb(endpoint, formattedFilters);

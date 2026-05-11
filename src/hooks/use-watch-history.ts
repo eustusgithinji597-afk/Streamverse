@@ -24,11 +24,18 @@ export function useWatchHistory() {
       limit(50)
     );
 
-    const unsubscribe = onSnapshot(q, (snapshot) => {
-      const items = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as WatchHistoryItem));
-      setHistory(items);
-      setLoading(false);
-    });
+    const unsubscribe = onSnapshot(
+      q,
+      (snapshot) => {
+        const items = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as WatchHistoryItem));
+        setHistory(items);
+        setLoading(false);
+      },
+      (error) => {
+        console.error('Watch history subscription error:', error);
+        setLoading(false);
+      }
+    );
 
     return () => unsubscribe();
   }, [user?.uid]);

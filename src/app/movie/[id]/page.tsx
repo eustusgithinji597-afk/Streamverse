@@ -1,6 +1,7 @@
 'use client';
 
 import { getMovieDetails } from "@/lib/tmdb";
+import { validateYouTubeVideo } from "@/lib/youtube";
 import Image from "next/image";
 import { notFound, useParams } from "next/navigation";
 import { Star, Clock, Calendar, PlayCircle, Heart, Bookmark, ExternalLink } from "lucide-react";
@@ -29,8 +30,23 @@ export default function MovieDetailPage() {
       try {
         const movieData = await getMovieDetails(params.id as string);
         setMovie(movieData);
+        
+        // Find potential trailers
         const officialTrailer = movieData.videos.results.find(v => v.site === 'YouTube' && v.type === 'Trailer');
-        setTrailer(officialTrailer || movieData.videos.results.find(v => v.site === 'YouTube') || null);
+        const anyYouTubeVideo = movieData.videos.results.find(v => v.site === 'YouTube');
+        
+        // Validate the best available trailer
+        let validTrailer: Video | null = null;
+        if (officialTrailer) {
+          const isValid = await validateYouTubeVideo(officialTrailer.key);
+          if (isValid) validTrailer = officialTrailer;
+        }
+        if (!validTrailer && anyYouTubeVideo) {
+          const isValid = await validateYouTubeVideo(anyYouTubeVideo.key);
+          if (isValid) validTrailer = anyYouTubeVideo;
+        }
+        
+        setTrailer(validTrailer);
       } catch (error) {
         notFound();
       } finally {

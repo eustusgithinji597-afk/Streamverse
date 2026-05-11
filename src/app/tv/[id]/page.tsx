@@ -1,6 +1,7 @@
 'use client';
 
 import { getTvShowDetails } from "@/lib/tmdb";
+import { validateYouTubeVideo } from "@/lib/youtube";
 import Image from "next/image";
 import { notFound, useParams } from "next/navigation";
 import { Star, Tv, Calendar, PlayCircle, Film, Heart, Bookmark, ExternalLink } from "lucide-react";
@@ -29,8 +30,23 @@ export default function TvShowDetailPage() {
       try {
         const showData = await getTvShowDetails(params.id as string);
         setShow(showData);
+        
+        // Find potential trailers
         const officialTrailer = showData.videos.results.find(v => v.site === 'YouTube' && v.type === 'Trailer');
-        setTrailer(officialTrailer || showData.videos.results.find(v => v.site === 'YouTube') || null);
+        const anyYouTubeVideo = showData.videos.results.find(v => v.site === 'YouTube');
+        
+        // Validate the best available trailer
+        let validTrailer: Video | null = null;
+        if (officialTrailer) {
+          const isValid = await validateYouTubeVideo(officialTrailer.key);
+          if (isValid) validTrailer = officialTrailer;
+        }
+        if (!validTrailer && anyYouTubeVideo) {
+          const isValid = await validateYouTubeVideo(anyYouTubeVideo.key);
+          if (isValid) validTrailer = anyYouTubeVideo;
+        }
+        
+        setTrailer(validTrailer);
       } catch (error) {
         notFound();
       } finally {

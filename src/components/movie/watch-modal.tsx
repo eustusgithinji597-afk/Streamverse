@@ -45,7 +45,7 @@ export function WatchModal({
   const historyLoggedRef = useRef(false);
 
   const title = 'title' in item ? item.title : item.name;
-
+console.log('Trailer object:', trailer);
   useEffect(() => {
     if (!isOpen) {
       historyLoggedRef.current = false;
@@ -80,28 +80,34 @@ export function WatchModal({
         </DialogHeader>
 
         <div className="flex aspect-video w-full items-center justify-center overflow-hidden rounded-md bg-black text-white">
-          {trailer ? (
-            <iframe
-              width="100%"
-              height="100%"
-              src={`https://www.youtube.com/embed/${trailer.key}?autoplay=1`}
-              title={trailer.name}
-              frameBorder="0"
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-              allowFullScreen
-            ></iframe>
-          ) : (
-            <div className="flex max-w-xl flex-col items-center gap-4 px-6 text-center">
-              <div className="rounded-full border border-white/20 bg-white/10 px-4 py-1 text-xs uppercase tracking-[0.3em] text-white/70">
-                Streamverse Watch Room
-              </div>
-              <span className="text-2xl font-semibold">{title}</span>
-              <p className="text-sm text-white/70">
-                We do not embed unlicensed streams. Use the title page for provider links, then come
-                back here to rate it and trade reactions with other viewers.
-              </p>
-            </div>
-          )}
+         {trailer && trailer.site === 'YouTube' ? (
+  <iframe
+    key={trailer.key}
+    width="100%"
+    height="100%"
+    src={`https://www.youtube.com/embed/${trailer.key}?autoplay=1&mute=1&modestbranding=1&rel=0`}
+    title={`${title} trailer`}
+    frameBorder="0"
+    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+    allowFullScreen
+  />
+) : (
+  <div className="flex max-w-xl flex-col items-center gap-4 px-6 text-center">
+    <div className="rounded-full border border-white/20 bg-white/10 px-4 py-1 text-xs uppercase tracking-[0.3em] text-white/70">
+      Trailer unavailable
+    </div>
+
+    <span className="text-2xl font-semibold">{title}</span>
+
+    <p className="text-sm text-white/70">
+      No embeddable YouTube trailer is available for this title.
+    </p>
+
+  
+  </div>
+)}
+
+
         </div>
 
         <div className="flex min-h-0 flex-1 flex-col">
