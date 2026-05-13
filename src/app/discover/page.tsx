@@ -3,13 +3,13 @@
 import { useSearchParams } from 'next/navigation';
 import { useEffect, useState, Suspense } from 'react';
 import { discoverMedia } from '@/lib/tmdb';
-import type { MediaItem } from '@/lib/types';
+import type { Movie, TVShow } from '@/lib/types';
 import { MovieCard } from '@/components/movie/movie-card';
 import { Skeleton } from '@/components/ui/skeleton';
 
 function DiscoverResults() {
   const searchParams = useSearchParams();
-  const [results, setResults] = useState<MediaItem[]>([]);
+  const [results, setResults] = useState<(Movie | TVShow)[]>([]);
   const [loading, setLoading] = useState(true);
   const [title, setTitle] = useState('Discover');
   const mediaType = (searchParams.get('media_type') as 'movie' | 'tv' | 'all') || 'all';
@@ -29,7 +29,7 @@ function DiscoverResults() {
       }
       setTitle(pageTitle);
 
-      const filters: Record<string, any> = {};
+      const filters: Record<string, string | undefined> = {};
       if (genres) filters.with_genres = genres;
       if (mediaType === 'tv' && year) filters.first_air_date_year = year;
       if (mediaType === 'movie' && year) filters.primary_release_year = year;
@@ -43,7 +43,7 @@ function DiscoverResults() {
     };
 
     fetchDiscover();
-  }, [searchParams]);
+  }, [searchParams, mediaType]);
 
   return (
     <div className="container max-w-screen-2xl py-8">
@@ -60,7 +60,7 @@ function DiscoverResults() {
         </div>
       ) : results.length > 0 ? (
         <div className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-7">
-          {results.map((item: MediaItem) => (
+          {results.map((item) => (
             <MovieCard key={item.id} item={item} mediaType={mediaType} />
           ))}
         </div>

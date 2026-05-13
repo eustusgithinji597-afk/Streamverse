@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Popover, PopoverContent, PopoverTrigger, PopoverAnchor } from "@/components/ui/popover";
 import { Loader2, Search, Film, Tv } from "lucide-react";
 import { searchMoviesAndTv } from "@/lib/tmdb";
-import type { MediaItem } from "@/lib/types";
+import type { Movie, TVShow } from "@/lib/types";
 
 // A simple debounce function
 function debounce<F extends (...args: any[]) => any>(func: F, waitFor: number) {
@@ -22,7 +22,7 @@ function debounce<F extends (...args: any[]) => any>(func: F, waitFor: number) {
 export function SearchBar() {
   const router = useRouter();
   const [query, setQuery] = useState("");
-  const [results, setResults] = useState<MediaItem[]>([]);
+  const [results, setResults] = useState<(Movie | TVShow)[]>([]);
   const [isOpen, setIsOpen] = useState(false);
   const [isPending, startTransition] = useTransition();
 

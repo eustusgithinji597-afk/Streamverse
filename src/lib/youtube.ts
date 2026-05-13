@@ -4,7 +4,7 @@ interface YouTubeVideoResponse {
   items: Array<{
     id: string;
     status: {
-      privacyStatus: string;
+      privacyStatus: 'public' | 'private' | 'unlisted';
       embeddable: boolean;
     };
     snippet: {
@@ -14,34 +14,54 @@ interface YouTubeVideoResponse {
   }>;
 }
 
-export async function validateYouTubeVideo(videoId: string): Promise<boolean> {
+export async function validateYouTubeVideo(
+  videoId: string
+): Promise<boolean> {
   if (!YOUTUBE_API_KEY) {
     console.warn('YouTube API key not configured');
-    return true; // Fallback to assuming valid if no key
+
+    // Fallback: assume valid to avoid breaking UX
+    return true;
   }
 
   try {
-    const response = await fetch(
-      `https://www.googleapis.com/youtube/v3/videos?id=${videoId}&key=${YOUTUBE_API_KEY}&part=status,snippet`
+    const url = new URL(
+      'https://www.googleapis.com/youtube/v3/videos'
     );
 
+    url.searchParams.set('id', videoId);
+    url.searchParams.set('key', YOUTUBE_API_KEY);
+    url.searchParams.set('part', 'status');
+
+    const response = await fetch(url.toString());
+
     if (!response.ok) {
-      console.error('YouTube API error:', response.status);
+      console.error(
+        'YouTube API error:',
+        response.status
+      );
       return false;
     }
 
-    const data: YouTubeVideoResponse = await response.json();
+    const data: YouTubeVideoResponse =
+      await response.json();
 
-    if (!data.items || data.items.length === 0) {
-      return false; // Video not found
+    const video = data.items?.[0];
+
+    if (!video) {
+      return false;
     }
 
-    const video = data.items[0];
-
-    // Check if video is embeddable and not private
-    return video.status.embeddable && video.status.privacyStatus !== 'private';
+    // STRICT embeddability check
+    return (
+      video.status.embeddable === true &&
+      video.status.privacyStatus === 'public'
+    );
   } catch (error) {
-    console.error('Error validating YouTube video:', error);
+    console.error(
+      'Error validating YouTube video:',
+      error
+    );
     return false;
   }
 }

@@ -1,44 +1,90 @@
-"use client";
+'use client';
 
-import { useState, useEffect } from 'react';
-import { collection, query, onSnapshot, orderBy, limit } from 'firebase/firestore';
+import { useEffect, useState } from 'react';
+
+import {
+  collection,
+  limit,
+  onSnapshot,
+  orderBy,
+  query,
+} from 'firebase/firestore';
+
 import { db } from '@/lib/firebase';
 import { useApp } from '@/context/app-context';
+
 import type { WatchHistoryItem } from '@/lib/types';
 
 export function useWatchHistory() {
   const { user } = useApp();
+
   const [history, setHistory] = useState<WatchHistoryItem[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!user) {
+    // Reset state when auth changes
+    setLoading(true);
+    setError(null);
+
+    // No authenticated user
+    if (!user?.uid) {
       setHistory([]);
       setLoading(false);
       return;
     }
 
-    const q = query(
-      collection(db, "users", user.uid, "history"),
-      orderBy("watchedAt", "desc"),
+    const historyRef = collection(
+      db,
+      'users',
+      user.uid,
+      'history'
+    );
+
+    const historyQuery = query(
+      historyRef,
+      orderBy('watchedAt', 'desc'),
       limit(50)
     );
 
     const unsubscribe = onSnapshot(
-      q,
+      historyQuery,
+
+      // Success callback
       (snapshot) => {
-        const items = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as WatchHistoryItem));
+        const items = snapshot.docs.map((doc) => ({
+          id: doc.id,
+          ...doc.data(),
+        })) as WatchHistoryItem[];
+
         setHistory(items);
         setLoading(false);
       },
-      (error) => {
-        console.error('Watch history subscription error:', error);
+
+      // Error callback
+      (firebaseError) => {
+        console.error(
+          'Watch history subscription error:',
+          firebaseError
+        );
+
+        setError(
+          'Failed to load watch history.'
+        );
+
+        setHistory([]);
         setLoading(false);
       }
     );
 
-    return () => unsubscribe();
+    return () => {
+      unsubscribe();
+    };
   }, [user?.uid]);
 
-  return { history, loading };
+  return {
+    history,
+    loading,
+    error,
+  };
 }

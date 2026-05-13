@@ -8,7 +8,7 @@ import { Star, Clock, Calendar, PlayCircle, Heart, Bookmark, ExternalLink } from
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useEffect, useState } from "react";
-import type { MovieDetails, MediaItem, Video } from "@/lib/types";
+import type { MovieDetails, Video } from "@/lib/types";
 import { Skeleton } from "@/components/ui/skeleton";
 import { WatchModal } from "@/components/movie/watch-modal";
 import { useFavorites } from "@/hooks/use-favorites";
@@ -21,7 +21,7 @@ export default function MovieDetailPage() {
   const [isWatchModalOpen, setIsWatchModalOpen] = useState(false);
   const [trailer, setTrailer] = useState<Video | null>(null);
 
-  const movieWithMediaType: MediaItem | null = movie ? { ...movie, media_type: 'movie' } : null;
+  const movieWithMediaType: MovieDetails | null = movie ? { ...movie, media_type: 'movie' } : null;
   const { isFavorite, toggleFavorite } = useFavorites(movieWithMediaType);
   const { inWatchlist, toggleWatchlist } = useWatchlist(movieWithMediaType);
 

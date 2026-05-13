@@ -8,7 +8,7 @@ import { Star, Tv, Calendar, PlayCircle, Film, Heart, Bookmark, ExternalLink } f
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useEffect, useState } from "react";
-import type { TVShowDetails, MediaItem, Video } from "@/lib/types";
+import type { TVShowDetails, Video } from "@/lib/types";
 import { Skeleton } from "@/components/ui/skeleton";
 import { WatchModal } from "@/components/movie/watch-modal";
 import { useFavorites } from "@/hooks/use-favorites";
@@ -21,7 +21,7 @@ export default function TvShowDetailPage() {
   const [isWatchModalOpen, setIsWatchModalOpen] = useState(false);
   const [trailer, setTrailer] = useState<Video | null>(null);
 
-  const showWithMediaType: MediaItem | null = show ? { ...show, media_type: 'tv' } : null;
+  const showWithMediaType: TVShowDetails | null = show ? { ...show, media_type: 'tv' } : null;
   const { isFavorite, toggleFavorite } = useFavorites(showWithMediaType);
   const { inWatchlist, toggleWatchlist } = useWatchlist(showWithMediaType);
 

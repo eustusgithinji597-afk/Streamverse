@@ -94,7 +94,7 @@ export async function getTvShowDetails(id: string): Promise<TVShowDetails> {
 export async function searchMoviesAndTv(
   query: string,
   limit?: number
-): Promise<PaginatedResponse<MediaItem>> {
+): Promise<PaginatedResponse<Movie | TVShow>> {
   const data = await fetchFromTmdb<PaginatedResponse<MediaItem>>(
     "/search/multi",
     { query },
@@ -102,7 +102,7 @@ export async function searchMoviesAndTv(
   );
 
   let filteredResults = data.results.filter(
-    (item) => (item.media_type === "movie" || item.media_type === "tv") && item.poster_path
+    (item): item is Movie | TVShow => (item.media_type === "movie" || item.media_type === "tv") && item.poster_path !== null
   );
 
   if (limit) {
@@ -122,7 +122,7 @@ export async function getGenres(mediaType: 'movie' | 'tv'): Promise<{ genres: Ge
 export async function discoverMedia(
   mediaType: "movie" | "tv" | "all",
   filters: Record<string, string | number | undefined>
-): Promise<PaginatedResponse<MediaItem>> {
+): Promise<PaginatedResponse<Movie | TVShow>> {
   const endpoint = mediaType === 'all' ? '/discover/movie' : `/discover/${mediaType}`;
   
   const formattedFilters: Record<string, string> = {};

@@ -21,7 +21,7 @@ export default async function SearchPage({
       <h1 className="mb-8 text-3xl font-bold">Search results for &quot;{query}&quot;</h1>
       {searchResults.results.length > 0 ? (
         <div className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-7">
-          {searchResults.results.map((item: MediaItem) => (
+          {searchResults.results.map((item) => (
             <MovieCard key={item.id} item={item} mediaType={item.media_type} />
           ))}
         </div>

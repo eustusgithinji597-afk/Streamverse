@@ -19,7 +19,7 @@ const firebaseConfig = {
   appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID,
 };
 
-// Prevent multiple Firebase instances
+// Prevent multiple Firebase instances (important for Next.js hot reload)
 const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
 
 // Services
@@ -27,15 +27,15 @@ export const auth = getAuth(app);
 export const db = getFirestore(app);
 export const storage = getStorage(app);
 
-// Google provider
+// Google Auth Provider
 export const googleProvider = new GoogleAuthProvider();
 
-// Optional: always show account selector
+// Always show account selector
 googleProvider.setCustomParameters({
   prompt: 'select_account',
 });
 
-// Persistence
+// Persistence (client-side only)
 if (typeof window !== 'undefined') {
   setPersistence(auth, browserLocalPersistence).catch((error) => {
     console.error('Persistence error:', error);

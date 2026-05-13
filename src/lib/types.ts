@@ -56,7 +56,17 @@ export interface TVShow {
   popularity: number;
 }
 
-export type MediaItem = Movie | TVShow;
+export interface Person {
+  id: number;
+  name: string;
+  profile_path: string | null;
+  media_type: 'person';
+  popularity: number;
+  known_for_department?: string;
+  known_for?: (Movie | TVShow)[];
+}
+
+export type MediaItem = Movie | TVShow | Person;
 
 export interface PaginatedResponse<T> {
   page: number;
@@ -113,7 +123,7 @@ export interface WatchHistoryItem {
   mediaId: string;
   mediaType: 'movie' | 'tv';
   watchedAt: Timestamp;
-  mediaItem: MediaItem;
+  mediaItem: Movie | TVShow;
 }
 
 export interface Favorite {
@@ -121,7 +131,7 @@ export interface Favorite {
   userId: string;
   mediaType: 'movie' | 'tv';
   addedAt: Timestamp;
-  mediaItem: MediaItem;
+  mediaItem: Movie | TVShow;
 }
 
 export interface WatchlistItem {
@@ -129,5 +139,5 @@ export interface WatchlistItem {
   userId: string;
   mediaType: 'movie' | 'tv';
   addedAt: Timestamp;
-  mediaItem: MediaItem;
+  mediaItem: Movie | TVShow;
 }

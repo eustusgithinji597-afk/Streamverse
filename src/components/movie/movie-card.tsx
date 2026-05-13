@@ -16,10 +16,6 @@ export function MovieCard({ item, mediaType, className }: MovieCardProps) {
   const title = "title" in item ? item.title : item.name;
   const releaseDate =
     "release_date" in item ? item.release_date : item.first_air_date;
-
-  if (mediaType === 'all' && finalMediaType === 'person') {
-    return null;
-  }
   
   return (
     <Link href={`/${finalMediaType}/${item.id}`} className="block group">
