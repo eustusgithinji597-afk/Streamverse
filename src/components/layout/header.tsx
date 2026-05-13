@@ -1,5 +1,6 @@
 
 import Link from "next/link";
+import { Suspense } from "react";
 import { Clapperboard } from "lucide-react";
 import UserNav from "./user-nav";
 import { SearchBar } from "../search/search-bar";
@@ -17,7 +18,9 @@ export default function Header() {
           <div className="flex-1 md:grow-0">
             <SearchBar />
           </div>
-          <FilterSheet />
+          <Suspense fallback={null}>
+            <FilterSheet />
+          </Suspense>
           <div className="ml-2">
             <UserNav />
           </div>

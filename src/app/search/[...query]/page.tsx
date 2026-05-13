@@ -1,14 +1,14 @@
 import { searchMoviesAndTv } from "@/lib/tmdb";
 import { notFound } from "next/navigation";
 import { MovieCard } from "@/components/movie/movie-card";
-import { MediaItem } from "@/lib/types";
 
 export default async function SearchPage({
   params,
 }: {
-  params: { query: string[] };
+  params: Promise<{ query: string[] }>;
 }) {
-  const query = params.query ? decodeURIComponent(params.query.join(" ")) : "";
+  const { query: queryParts } = await params;
+  const query = queryParts ? decodeURIComponent(queryParts.join(" ")) : "";
   
   if (!query) {
     notFound();
