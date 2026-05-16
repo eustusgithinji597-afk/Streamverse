@@ -32,9 +32,8 @@ async function fetchFromTmdb<T>(
   });
 
   try {
-    const response = await fetch(url.toString(), {
-      next: { revalidate },
-    });
+    const fetchOptions: any = { next: { revalidate } };
+    const response = await fetch(url.toString(), fetchOptions);
 
     if (!response.ok) {
       let errorData;

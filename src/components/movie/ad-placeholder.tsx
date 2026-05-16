@@ -3,6 +3,12 @@
 import { useEffect } from 'react';
 import { Card } from "@/components/ui/card";
 
+declare global {
+  interface Window {
+    adsbygoogle?: Array<Record<string, unknown>>;
+  }
+}
+
 interface AdPlaceholderProps {
   className?: string;
   adSlot?: string;
@@ -25,9 +31,10 @@ export function AdPlaceholder({
   useEffect(() => {
     try {
       // Trigger AdSense to fill the container
-      // @ts-ignore
-      (window.adsbygoogle = window.adsbygoogle || []).push({});
-    } catch (err) {
+      const ads = window.adsbygoogle ?? [];
+      window.adsbygoogle = ads;
+      ads.push({});
+    } catch {
       // Silence errors if AdSense script isn't loaded yet or blocked
     }
   }, []);
