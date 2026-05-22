@@ -54,7 +54,7 @@ export function WatchModal({
 
     if (user && !historyLoggedRef.current) {
       historyLoggedRef.current = true;
-      addToHistory(user.uid, item);
+      void addToHistory(user.uid, item);
     }
   }, [isOpen, user?.uid, item?.id]);
 

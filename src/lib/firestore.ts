@@ -10,8 +10,10 @@ import {
   serverTimestamp,
   addDoc,
 } from "firebase/firestore";
-import { requireDb } from "./firebase";
+import { db } from "./firebase";
 import type { Comment, Rating, MediaItem } from "./types";
+
+const noopUnsubscribe = () => {};
 
 // --- Comments ---
 export const getComments = (
@@ -19,7 +21,11 @@ export const getComments = (
   mediaType: "movie" | "tv",
   callback: (comments: Comment[]) => void
 ) => {
-  const db = requireDb();
+  if (!db) {
+    callback([]);
+    return noopUnsubscribe;
+  }
+
   const q = query(
     collection(db, "comments"),
     where("mediaId", "==", mediaId),
@@ -42,7 +48,11 @@ export const getRatings = (
   mediaType: "movie" | "tv",
   callback: (ratings: Rating[]) => void
 ) => {
-  const db = requireDb();
+  if (!db) {
+    callback([]);
+    return noopUnsubscribe;
+  }
+
   const q = query(
     collection(db, "ratings"),
     where("mediaId", "==", mediaId),
@@ -64,7 +74,10 @@ export const upsertRating = (
   mediaType: "movie" | "tv",
   rating: number
 ) => {
-  const db = requireDb();
+  if (!db) {
+    return Promise.resolve();
+  }
+
   const ratingRef = doc(db, "ratings", `${userId}_${mediaType}_${mediaId}`);
   return setDoc(
     ratingRef,
@@ -87,7 +100,10 @@ export const addComment = (
   mediaType: "movie" | "tv",
   comment: string
 ) => {
-  const db = requireDb();
+  if (!db) {
+    return Promise.resolve();
+  }
+
   const commentsRef = collection(db, "comments");
   return addDoc(commentsRef, {
     userId,
@@ -102,19 +118,23 @@ export const addComment = (
 
 // --- Favorites ---
 export const toggleFavoriteDoc = async (userId: string, item: MediaItem) => {
-  const db = requireDb();
-  const mediaIdStr = String(item.id);
-  const favRef = doc(db, "users", userId, "favorites", mediaIdStr);
+  if (!db) return;
+
+  void userId;
+  void item;
   
   // In a real app we might check existence first, but for simplicity:
   // This logic is usually handled in the hook to know if we should add or delete.
 };
 
 export const addFavorite = (userId: string, item: MediaItem) => {
-  const db = requireDb();
+  if (!db) {
+    return Promise.resolve();
+  }
+
   const mediaIdStr = String(item.id);
   const favRef = doc(db, "users", userId, "favorites", mediaIdStr);
-  setDoc(favRef, {
+  return setDoc(favRef, {
     mediaId: item.id,
     mediaType: item.media_type,
     mediaItem: item,
@@ -123,17 +143,23 @@ export const addFavorite = (userId: string, item: MediaItem) => {
 };
 
 export const removeFavorite = (userId: string, mediaId: number) => {
-  const db = requireDb();
+  if (!db) {
+    return Promise.resolve();
+  }
+
   const favRef = doc(db, "users", userId, "favorites", String(mediaId));
-  deleteDoc(favRef);
+  return deleteDoc(favRef);
 };
 
 // --- Watchlist ---
 export const addWatchlist = (userId: string, item: MediaItem) => {
-  const db = requireDb();
+  if (!db) {
+    return Promise.resolve();
+  }
+
   const mediaIdStr = String(item.id);
   const ref = doc(db, "users", userId, "watchlist", mediaIdStr);
-  setDoc(ref, {
+  return setDoc(ref, {
     mediaId: item.id,
     mediaType: item.media_type,
     mediaItem: item,
@@ -142,16 +168,22 @@ export const addWatchlist = (userId: string, item: MediaItem) => {
 };
 
 export const removeWatchlist = (userId: string, mediaId: number) => {
-  const db = requireDb();
+  if (!db) {
+    return Promise.resolve();
+  }
+
   const ref = doc(db, "users", userId, "watchlist", String(mediaId));
-  deleteDoc(ref);
+  return deleteDoc(ref);
 };
 
 // --- Watch History ---
 export const addToHistory = (userId: string, item: MediaItem) => {
-  const db = requireDb();
+  if (!db) {
+    return Promise.resolve();
+  }
+
   const historyRef = collection(db, "users", userId, "history");
-  addDoc(historyRef, {
+  return addDoc(historyRef, {
     mediaId: item.id,
     mediaType: item.media_type,
     mediaItem: item,
