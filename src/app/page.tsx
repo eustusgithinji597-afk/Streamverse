@@ -7,6 +7,7 @@ import {
   getTopRatedMovies,
   getTrending,
   getPopularTvShows,
+  isTmdbConfigured,
 } from "@/lib/tmdb";
 import type { Movie } from "@/lib/types";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -26,7 +27,7 @@ export default async function Home() {
   const heroMovie = trendingWeekly.results[0] as Movie | undefined;
   
   // Check for TMDB API Key if there are no results
-  const isApiKeyMissing = trendingWeekly.results.length === 0 && trendingDaily.results.length === 0;
+  const isApiKeyMissing = !isTmdbConfigured;
 
   if (isApiKeyMissing) {
     return (
@@ -36,7 +37,7 @@ export default async function Home() {
           <AlertTitle>TMDB API Key Missing</AlertTitle>
           <AlertDescription>
             <p>The application is missing the API key for The Movie Database (TMDB).</p>
-            <p className="mt-2">Please obtain a free API key from <a href="https://www.themoviedb.org/signup" target="_blank" rel="noopener noreferrer" className="underline font-semibold">themoviedb.org</a>, then add it to your <strong>src/lib/tmdb.ts</strong> file.</p>
+            <p className="mt-2">Please obtain a free API key from <a href="https://www.themoviedb.org/signup" target="_blank" rel="noopener noreferrer" className="underline font-semibold">themoviedb.org</a>, then set <strong>NEXT_PUBLIC_TMDB_API_KEY</strong> in <strong>.env.local</strong> and in your deployment environment.</p>
           </AlertDescription>
         </Alert>
       </div>
