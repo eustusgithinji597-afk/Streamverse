@@ -232,7 +232,7 @@ npm run start
 
 ### TMDB API (REQUIRED)
 - Get free key at https://www.themoviedb.org/settings/api
-- Already included: `f3291b237edb181fdbed9d3fdc66f768`
+- Add your TMDB API key in your deployment environment.
 
 ### Environment Variables
 ```env
@@ -245,7 +245,7 @@ NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID=xxx
 NEXT_PUBLIC_FIREBASE_APP_ID=xxx
 
 # TMDB
-NEXT_PUBLIC_TMDB_API_KEY=f3291b237edb181fdbed9d3fdc66f768
+NEXT_PUBLIC_TMDB_API_KEY=YOUR_TMDB_API_KEY_HERE
 
 # Optional: Google AdSense
 NEXT_PUBLIC_GOOGLE_ADSENSE_CLIENT_ID=ca-pub-xxx

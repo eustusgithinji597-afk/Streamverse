@@ -34,11 +34,11 @@ NEXT_PUBLIC_FIREBASE_APP_ID=1:123456:web:abcdef123456
 - Go to https://www.themoviedb.org/settings/api
 - Sign up for a free account if needed
 - Create an API key
-- You already have this: `f3291b237edb181fdbed9d3fdc66f768`
+- Add your TMDB API key in your local and deployment environment.
 
 **What you need:**
 ```
-NEXT_PUBLIC_TMDB_API_KEY=f3291b237edb181fdbed9d3fdc66f768
+NEXT_PUBLIC_TMDB_API_KEY=YOUR_TMDB_API_KEY_HERE
 ```
 
 **Already configured in:** `src/lib/tmdb.ts`
