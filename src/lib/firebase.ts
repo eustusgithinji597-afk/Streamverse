@@ -8,6 +8,7 @@ import {
   type Auth,
 } from 'firebase/auth';
 
+import { getAnalytics, isSupported, type Analytics } from 'firebase/analytics';
 import { getFirestore, type Firestore } from 'firebase/firestore';
 import { getStorage, type FirebaseStorage } from 'firebase/storage';
 
@@ -18,6 +19,7 @@ const firebaseConfig = {
   storageBucket: process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET,
   messagingSenderId: process.env.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID,
   appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID,
+  measurementId: process.env.NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID,
 };
 
 const requiredConfig = [
@@ -36,11 +38,12 @@ type FirebaseServices = {
   auth: Auth | null;
   db: Firestore | null;
   storage: FirebaseStorage | null;
+  analytics: Analytics | null;
 };
 
 function initializeFirebaseServices(): FirebaseServices {
   if (!hasFirebaseConfig) {
-    return { app: null, auth: null, db: null, storage: null };
+    return { app: null, auth: null, db: null, storage: null, analytics: null };
   }
 
   try {
@@ -52,6 +55,7 @@ function initializeFirebaseServices(): FirebaseServices {
       auth: getAuth(app),
       db: getFirestore(app),
       storage: getStorage(app),
+      analytics: null,
     };
   } catch (error) {
     console.warn(
@@ -59,7 +63,7 @@ function initializeFirebaseServices(): FirebaseServices {
       error
     );
 
-    return { app: null, auth: null, db: null, storage: null };
+    return { app: null, auth: null, db: null, storage: null, analytics: null };
   }
 }
 
@@ -69,6 +73,7 @@ export const app = services.app;
 export const auth = services.auth;
 export const db = services.db;
 export const storage = services.storage;
+export let analytics = services.analytics;
 
 // Google Auth Provider
 export const googleProvider = new GoogleAuthProvider();
@@ -83,6 +88,16 @@ if (typeof window !== 'undefined' && auth) {
   setPersistence(auth, browserLocalPersistence).catch((error) => {
     console.error('Persistence error:', error);
   });
+
+  isSupported()
+    .then((supported) => {
+      if (supported && app) {
+        analytics = getAnalytics(app);
+      }
+    })
+    .catch((error) => {
+      console.warn("Firebase Analytics is not available.", error);
+    });
 }
 
 export function requireAuth() {
