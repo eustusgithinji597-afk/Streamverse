@@ -14,7 +14,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { auth } from "@/lib/firebase";
+import { requireAuth } from "@/lib/firebase";
 import { signOut } from "firebase/auth";
 import { useRouter } from "next/navigation";
 import { Skeleton } from "../ui/skeleton";
@@ -24,6 +24,8 @@ export default function UserNav() {
   const router = useRouter();
 
   const handleSignOut = async () => {
+    const auth = requireAuth();
+
     await signOut(auth);
     router.push('/');
   };

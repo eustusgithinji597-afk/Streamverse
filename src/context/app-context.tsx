@@ -28,10 +28,17 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const { toast } = useToast();
 
   useEffect(() => {
+    if (!auth) {
+      setLoading(false);
+      return;
+    }
+
+    const firebaseAuth = auth;
+
     // Handle the redirect result from Google sign-in
     const handleRedirectResult = async () => {
       try {
-        const result = await getRedirectResult(auth);
+        const result = await getRedirectResult(firebaseAuth);
         if (result) {
           // User has successfully signed in.
           const user = result.user;
@@ -56,7 +63,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     handleRedirectResult();
 
     // Listener for auth state changes
-    const unsubscribe = onAuthStateChanged(auth, (user) => {
+    const unsubscribe = onAuthStateChanged(firebaseAuth, (user) => {
       setUser(user);
       setLoading(false);
     });

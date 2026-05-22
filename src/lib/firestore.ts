@@ -10,7 +10,7 @@ import {
   serverTimestamp,
   addDoc,
 } from "firebase/firestore";
-import { db } from "./firebase";
+import { requireDb } from "./firebase";
 import type { Comment, Rating, MediaItem } from "./types";
 
 // --- Comments ---
@@ -19,6 +19,7 @@ export const getComments = (
   mediaType: "movie" | "tv",
   callback: (comments: Comment[]) => void
 ) => {
+  const db = requireDb();
   const q = query(
     collection(db, "comments"),
     where("mediaId", "==", mediaId),
@@ -41,6 +42,7 @@ export const getRatings = (
   mediaType: "movie" | "tv",
   callback: (ratings: Rating[]) => void
 ) => {
+  const db = requireDb();
   const q = query(
     collection(db, "ratings"),
     where("mediaId", "==", mediaId),
@@ -62,6 +64,7 @@ export const upsertRating = (
   mediaType: "movie" | "tv",
   rating: number
 ) => {
+  const db = requireDb();
   const ratingRef = doc(db, "ratings", `${userId}_${mediaType}_${mediaId}`);
   return setDoc(
     ratingRef,
@@ -84,6 +87,7 @@ export const addComment = (
   mediaType: "movie" | "tv",
   comment: string
 ) => {
+  const db = requireDb();
   const commentsRef = collection(db, "comments");
   return addDoc(commentsRef, {
     userId,
@@ -98,6 +102,7 @@ export const addComment = (
 
 // --- Favorites ---
 export const toggleFavoriteDoc = async (userId: string, item: MediaItem) => {
+  const db = requireDb();
   const mediaIdStr = String(item.id);
   const favRef = doc(db, "users", userId, "favorites", mediaIdStr);
   
@@ -106,6 +111,7 @@ export const toggleFavoriteDoc = async (userId: string, item: MediaItem) => {
 };
 
 export const addFavorite = (userId: string, item: MediaItem) => {
+  const db = requireDb();
   const mediaIdStr = String(item.id);
   const favRef = doc(db, "users", userId, "favorites", mediaIdStr);
   setDoc(favRef, {
@@ -117,12 +123,14 @@ export const addFavorite = (userId: string, item: MediaItem) => {
 };
 
 export const removeFavorite = (userId: string, mediaId: number) => {
+  const db = requireDb();
   const favRef = doc(db, "users", userId, "favorites", String(mediaId));
   deleteDoc(favRef);
 };
 
 // --- Watchlist ---
 export const addWatchlist = (userId: string, item: MediaItem) => {
+  const db = requireDb();
   const mediaIdStr = String(item.id);
   const ref = doc(db, "users", userId, "watchlist", mediaIdStr);
   setDoc(ref, {
@@ -134,12 +142,14 @@ export const addWatchlist = (userId: string, item: MediaItem) => {
 };
 
 export const removeWatchlist = (userId: string, mediaId: number) => {
+  const db = requireDb();
   const ref = doc(db, "users", userId, "watchlist", String(mediaId));
   deleteDoc(ref);
 };
 
 // --- Watch History ---
 export const addToHistory = (userId: string, item: MediaItem) => {
+  const db = requireDb();
   const historyRef = collection(db, "users", userId, "history");
   addDoc(historyRef, {
     mediaId: item.id,

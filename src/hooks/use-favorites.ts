@@ -22,6 +22,13 @@ export function useFavorites(mediaItem: MediaItem | null = null) {
       return;
     }
 
+    if (!db) {
+      setFavorites([]);
+      setIsFavorite(false);
+      setLoading(false);
+      return;
+    }
+
     const q = query(
       collection(db, "users", user.uid, "favorites"),
       orderBy("addedAt", "desc")

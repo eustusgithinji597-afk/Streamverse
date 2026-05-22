@@ -34,6 +34,13 @@ export function useWatchHistory() {
       return;
     }
 
+    if (!db) {
+      setHistory([]);
+      setLoading(false);
+      setError('Firebase is not configured.');
+      return;
+    }
+
     const historyRef = collection(
       db,
       'users',

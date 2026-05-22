@@ -48,6 +48,14 @@ export function useWatchlist(
       return;
     }
 
+    if (!db) {
+      setWatchlist([]);
+      setInWatchlist(false);
+      setLoading(false);
+      setError('Firebase is not configured.');
+      return;
+    }
+
     const watchlistRef = collection(
       db,
       'users',

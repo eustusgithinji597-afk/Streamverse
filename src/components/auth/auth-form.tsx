@@ -11,7 +11,7 @@ import {
   updateProfile,
 } from 'firebase/auth';
 import { Loader2 } from 'lucide-react';
-import { auth } from '@/lib/firebase';
+import { requireAuth } from '@/lib/firebase';
 import { getAuthErrorMessage } from '@/lib/auth-errors';
 import { createUserProfileDocument } from '@/lib/user';
 import { useToast } from '@/hooks/use-toast';
@@ -56,6 +56,8 @@ export function AuthForm({ mode }: AuthFormProps) {
     setLoading(true);
 
     try {
+      const auth = requireAuth();
+
       if (mode === 'signup') {
         const { displayName, email, password } = values;
 

@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { getAuthErrorMessage } from '@/lib/auth-errors';
-import { auth, googleProvider } from '@/lib/firebase';
+import { googleProvider, requireAuth } from '@/lib/firebase';
 import { useToast } from '@/hooks/use-toast';
 import { signInWithRedirect } from 'firebase/auth';
 import { AuthForm } from '@/components/auth/auth-form';
@@ -14,6 +14,8 @@ export default function LoginPage() {
 
   const handleGoogleSignIn = async () => {
     try {
+      const auth = requireAuth();
+
       await signInWithRedirect(auth, googleProvider);
     } catch (error: any) {
       console.error('Error during sign-in:', error);
