@@ -31,17 +31,44 @@ const hasFirebaseConfig = requiredConfig.every(
   (value) => value && !value.startsWith("YOUR_")
 );
 
-// Prevent multiple Firebase instances (important for Next.js hot reload)
-const app: FirebaseApp | null = hasFirebaseConfig
-  ? getApps().length
-    ? getApp()
-    : initializeApp(firebaseConfig)
-  : null;
+type FirebaseServices = {
+  app: FirebaseApp | null;
+  auth: Auth | null;
+  db: Firestore | null;
+  storage: FirebaseStorage | null;
+};
 
-// Services
-export const auth: Auth | null = app ? getAuth(app) : null;
-export const db: Firestore | null = app ? getFirestore(app) : null;
-export const storage: FirebaseStorage | null = app ? getStorage(app) : null;
+function initializeFirebaseServices(): FirebaseServices {
+  if (!hasFirebaseConfig) {
+    return { app: null, auth: null, db: null, storage: null };
+  }
+
+  try {
+    // Prevent multiple Firebase instances (important for Next.js hot reload)
+    const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
+
+    return {
+      app,
+      auth: getAuth(app),
+      db: getFirestore(app),
+      storage: getStorage(app),
+    };
+  } catch (error) {
+    console.warn(
+      "Firebase is not configured correctly. Auth and Firestore features are disabled.",
+      error
+    );
+
+    return { app: null, auth: null, db: null, storage: null };
+  }
+}
+
+const services = initializeFirebaseServices();
+
+export const app = services.app;
+export const auth = services.auth;
+export const db = services.db;
+export const storage = services.storage;
 
 // Google Auth Provider
 export const googleProvider = new GoogleAuthProvider();
