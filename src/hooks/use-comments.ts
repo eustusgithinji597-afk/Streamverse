@@ -1,70 +1,53 @@
-
 "use client";
 
 import { useState, useEffect } from "react";
-import { addComment, getComments } from "@/lib/firestore";
 import type { Comment } from "@/lib/types";
-import { useApp } from "@/context/app-context";
-import { useToast } from "./use-toast";
+
+const STORAGE_KEY = "streamverse_comments";
+
+function getStoredComments(): Comment[] {
+  if (typeof window === "undefined") return [];
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    return raw ? JSON.parse(raw) : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveComments(comments: Comment[]) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(comments));
+}
 
 export const useComments = (mediaId: string, mediaType: "movie" | "tv") => {
   const [comments, setComments] = useState<Comment[]>([]);
-  const { user } = useApp();
-  const { toast } = useToast();
 
   useEffect(() => {
-    if (!mediaId) return;
-
-    const unsubscribe = getComments(mediaId, mediaType, (newComments) => {
-      setComments(newComments);
-    });
-
-    return () => unsubscribe();
+    const all = getStoredComments();
+    const filtered = all.filter((c) => c.mediaId === mediaId && c.mediaType === mediaType);
+    setComments(filtered);
   }, [mediaId, mediaType]);
 
   const postComment = async (message: string) => {
-    if (!user) {
-      toast({
-        title: "Please log in",
-        description: "You need an account to join the discussion.",
-        variant: "destructive",
-      });
-      return false;
-    }
-
     const normalizedMessage = message.trim();
-    if (normalizedMessage.length < 3) {
-      toast({
-        title: "Comment too short",
-        description: "Write at least a few words before posting.",
-        variant: "destructive",
-      });
-      return false;
-    }
+    if (normalizedMessage.length < 3) return false;
 
-    try {
-      await addComment(
-        user.uid,
-        user.displayName || "Streamverse Viewer",
-        user.photoURL || null,
-        mediaId,
-        mediaType,
-        normalizedMessage
-      );
-      toast({
-        title: "Comment posted",
-        description: "Your take is now live in the watch room.",
-      });
-      return true;
-    } catch (error) {
-      console.error("Error posting comment:", error);
-      toast({
-        title: "Comment failed",
-        description: "We couldn't post your comment right now.",
-        variant: "destructive",
-      });
-      return false;
-    }
+    const newComment: Comment = {
+      id: Date.now().toString(),
+      mediaId,
+      mediaType,
+      userId: "anonymous",
+      userDisplayName: "Guest Viewer",
+      userPhotoURL: null,
+      comment: normalizedMessage,
+      createdAt: { toDate: () => new Date() } as any,
+    };
+
+    const all = getStoredComments();
+    all.unshift(newComment);
+    saveComments(all);
+    setComments(all.filter((c) => c.mediaId === mediaId && c.mediaType === mediaType));
+    return true;
   };
 
   return { comments, postComment };

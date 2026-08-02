@@ -14,10 +14,8 @@ import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Textarea } from '@/components/ui/textarea';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { useApp } from '@/context/app-context';
 import { useComments } from '@/hooks/use-comments';
 import { useRatings } from '@/hooks/use-ratings';
-import { addToHistory } from '@/lib/firestore';
 import type { Movie, TVShow, Video } from '@/lib/types';
 import { StarRating } from './star-rating';
 
@@ -34,7 +32,6 @@ export function WatchModal({
   isOpen,
   onClose,
 }: WatchModalProps) {
-  const { user } = useApp();
   const { comments, postComment } = useComments(String(item.id), item.media_type);
   const { averageRating, userRating, postRating } = useRatings(
     String(item.id),
@@ -42,21 +39,8 @@ export function WatchModal({
   );
   const [commentText, setCommentText] = useState('');
   const [isSubmittingComment, setIsSubmittingComment] = useState(false);
-  const historyLoggedRef = useRef(false);
 
   const title = 'title' in item ? item.title : item.name;
-
-  useEffect(() => {
-    if (!isOpen) {
-      historyLoggedRef.current = false;
-      return;
-    }
-
-    if (user && !historyLoggedRef.current) {
-      historyLoggedRef.current = true;
-      void addToHistory(user.uid, item);
-    }
-  }, [isOpen, user?.uid, item?.id]);
 
   const handleCommentSubmit = async () => {
     setIsSubmittingComment(true);
@@ -133,11 +117,9 @@ export function WatchModal({
                     }}
                   />
                   <p className="mt-3 text-sm text-muted-foreground">
-                    {user
-                      ? userRating
-                        ? `You rated this ${userRating}/10. Tap a star to update it.`
-                        : 'Tap a star to score this title.'
-                      : 'Log in to add your own rating.'}
+                    {userRating
+                      ? `You rated this ${userRating}/10. Tap a star to update it.`
+                      : 'Tap a star to score this title.'}
                   </p>
                 </div>
               </div>
@@ -152,13 +134,9 @@ export function WatchModal({
                   <Textarea
                     value={commentText}
                     onChange={(event) => setCommentText(event.target.value)}
-                    placeholder={
-                      user
-                        ? 'What stood out to you? Performances, twists, visuals, pacing...'
-                        : 'Log in to join the discussion.'
-                    }
+                    placeholder="What stood out to you? Performances, twists, visuals, pacing..."
                     className="min-h-24"
-                    disabled={!user || isSubmittingComment}
+                    disabled={isSubmittingComment}
                   />
                   <div className="mt-3 flex items-center justify-between gap-3">
                     <p className="text-xs text-muted-foreground">
@@ -166,7 +144,7 @@ export function WatchModal({
                     </p>
                     <Button
                       onClick={() => void handleCommentSubmit()}
-                      disabled={!user || isSubmittingComment || commentText.trim().length < 3}
+                      disabled={isSubmittingComment || commentText.trim().length < 3}
                     >
                       {isSubmittingComment ? 'Posting...' : 'Post Comment'}
                     </Button>
@@ -217,10 +195,8 @@ function ratingsLabel(commentCount: number, averageRating: number) {
   if (averageRating === 0 && commentCount === 0) {
     return 'No community activity yet. Be the first to put this title on the board.';
   }
-
   if (averageRating === 0) {
     return `${commentCount} comment${commentCount === 1 ? '' : 's'} posted so far.`;
   }
-
   return `${commentCount} comment${commentCount === 1 ? '' : 's'} and live community scoring.`;
 }

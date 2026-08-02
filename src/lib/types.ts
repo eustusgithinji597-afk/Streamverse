@@ -1,5 +1,10 @@
 
-import type { Timestamp } from "firebase/firestore";
+// Lightweight timestamp placeholder (compatible with both Firestore and localStorage)
+export interface Timestamp {
+  toDate(): Date;
+  seconds: number;
+  nanoseconds: number;
+}
 
 // --- TMDB API Types ---
 

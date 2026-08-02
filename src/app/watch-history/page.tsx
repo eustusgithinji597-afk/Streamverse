@@ -1,19 +1,14 @@
 'use client';
 
-import { useApp } from '@/context/app-context';
 import { useWatchHistory } from '@/hooks/use-watch-history';
-import { Button } from '@/components/ui/button';
-import Link from 'next/link';
 import { Skeleton } from '@/components/ui/skeleton';
 import Image from 'next/image';
 import { formatDistanceToNow } from 'date-fns';
 import { Play } from 'lucide-react';
+import Link from 'next/link';
 
 export default function WatchHistoryPage() {
-  const { user, loading: authLoading } = useApp();
-  const { history, loading: historyLoading } = useWatchHistory();
-
-  const loading = authLoading || historyLoading;
+  const { history, loading } = useWatchHistory();
 
   return (
     <div className="container max-w-screen-2xl py-8">
@@ -24,23 +19,13 @@ export default function WatchHistoryPage() {
              <Skeleton key={i} className="h-24 w-full rounded-lg" />
           ))}
         </div>
-      ) : !user ? (
-        <div className="mt-8 flex min-h-[50vh] flex-col items-center justify-center rounded-lg border-2 border-dashed border-muted-foreground/30 p-12 text-center">
-          <h3 className="text-xl font-semibold">Please log in</h3>
-          <p className="mt-2 text-sm text-muted-foreground">
-            You need to be logged in to see your watch history.
-          </p>
-          <Button asChild className="mt-6">
-            <Link href="/login">Login</Link>
-          </Button>
-        </div>
       ) : history.length > 0 ? (
         <div className="space-y-4">
           {history.map((item) => {
             const title = 'title' in item.mediaItem ? item.mediaItem.title : item.mediaItem.name;
             return (
-              <Link 
-                key={item.id} 
+              <Link
+                key={item.id}
                 href={`/${item.mediaType}/${item.mediaId}`}
                 className="group block overflow-hidden rounded-lg border bg-card transition-colors hover:bg-muted/50"
               >

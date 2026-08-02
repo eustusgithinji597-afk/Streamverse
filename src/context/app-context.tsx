@@ -1,79 +1,20 @@
-
 "use client";
 
-import { auth } from "@/lib/firebase";
-import type { User } from "firebase/auth";
-import { onAuthStateChanged, getRedirectResult } from 'firebase/auth';
-import { createContext, useContext, type ReactNode, useState, useEffect } from "react";
-import { useRouter } from "next/navigation";
-import { useToast } from "@/hooks/use-toast";
-import { getAuthErrorMessage } from "@/lib/auth-errors";
-import { createUserProfileDocument } from "@/lib/user";
-
+import { createContext, useContext, type ReactNode } from "react";
 
 interface AppContextType {
-  user: User | null;
-  loading: boolean;
+  user: null;
+  loading: false;
 }
 
 const AppContext = createContext<AppContextType>({
   user: null,
-  loading: true,
+  loading: false,
 });
 
 export function AppProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<User | null>(null);
-  const [loading, setLoading] = useState(true);
-  const router = useRouter();
-  const { toast } = useToast();
-
-  useEffect(() => {
-    if (!auth) {
-      setLoading(false);
-      return;
-    }
-
-    const firebaseAuth = auth;
-
-    // Handle the redirect result from Google sign-in
-    const handleRedirectResult = async () => {
-      try {
-        const result = await getRedirectResult(firebaseAuth);
-        if (result) {
-          // User has successfully signed in.
-          const user = result.user;
-          await createUserProfileDocument(user);
-
-          toast({
-            title: "Signed In!",
-            description: `Welcome back, ${user.displayName}!`,
-          });
-          router.push("/");
-        }
-      } catch (error: any) {
-        console.error("Error during sign-in redirect:", error);
-        toast({
-          variant: "destructive",
-          title: "Sign-in Failed",
-          description: getAuthErrorMessage(error.code),
-        });
-      }
-    };
-    
-    handleRedirectResult();
-
-    // Listener for auth state changes
-    const unsubscribe = onAuthStateChanged(firebaseAuth, (user) => {
-      setUser(user);
-      setLoading(false);
-    });
-
-
-    return () => unsubscribe();
-  }, []);
-  
   return (
-    <AppContext.Provider value={{ user, loading }}>
+    <AppContext.Provider value={{ user: null, loading: false }}>
       {children}
     </AppContext.Provider>
   );

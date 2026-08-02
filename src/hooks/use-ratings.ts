@@ -1,23 +1,31 @@
-
 "use client";
 
 import { useState, useEffect } from "react";
-import { getRatings, upsertRating } from "@/lib/firestore";
 import type { Rating } from "@/lib/types";
-import { useApp } from "@/context/app-context";
-import { useToast } from "./use-toast";
+
+const STORAGE_KEY = "streamverse_ratings";
+
+function getStoredRatings(): Rating[] {
+  if (typeof window === "undefined") return [];
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    return raw ? JSON.parse(raw) : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveRatings(ratings: Rating[]) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(ratings));
+}
 
 export const useRatings = (mediaId: string, mediaType: "movie" | "tv") => {
   const [ratings, setRatings] = useState<Rating[]>([]);
-  const { user } = useApp();
-  const { toast } = useToast();
 
   useEffect(() => {
-    if (!mediaId) return;
-    const unsubscribe = getRatings(mediaId, mediaType, (newRatings) => {
-      setRatings(newRatings);
-    });
-    return () => unsubscribe();
+    const all = getStoredRatings();
+    const filtered = all.filter((r) => r.mediaId === mediaId && r.mediaType === mediaType);
+    setRatings(filtered);
   }, [mediaId, mediaType]);
 
   const averageRating =
@@ -25,39 +33,29 @@ export const useRatings = (mediaId: string, mediaType: "movie" | "tv") => {
       ? ratings.reduce((acc: number, r: Rating) => acc + r.rating, 0) / ratings.length
       : 0;
 
-  const getUserRating = (userId: string): number | undefined => {
-    return ratings.find((entry: Rating) => entry.userId === userId)?.rating;
-  };
-
-  const userRating = user ? getUserRating(user.uid) : undefined;
+  const userRating = ratings.length > 0 ? ratings[0]?.rating : undefined;
 
   const postRating = async (rating: number) => {
-    if (!user) {
-      toast({
-        title: "Please log in",
-        description: "You need an account to rate titles.",
-        variant: "destructive",
-      });
-      return false;
+    const all = getStoredRatings();
+    const existingIndex = all.findIndex((r) => r.mediaId === mediaId && r.mediaType === mediaType);
+
+    if (existingIndex >= 0) {
+      all[existingIndex].rating = rating;
+    } else {
+      all.unshift({
+        id: Date.now().toString(),
+        mediaId,
+        mediaType,
+        userId: "anonymous",
+        rating,
+        createdAt: new Date().toISOString(),
+      } as Rating);
     }
 
-    try {
-      await upsertRating(user.uid, mediaId, mediaType, rating);
-      toast({
-        title: userRating ? "Rating updated" : "Rating saved",
-        description: `You rated this title ${rating}/10.`,
-      });
-      return true;
-    } catch (error) {
-      console.error("Error saving rating:", error);
-      toast({
-        title: "Rating failed",
-        description: "We couldn't save your rating right now.",
-        variant: "destructive",
-      });
-      return false;
-    }
+    saveRatings(all);
+    setRatings(all.filter((r) => r.mediaId === mediaId && r.mediaType === mediaType));
+    return true;
   };
 
-  return { ratings, averageRating, getUserRating, userRating, postRating };
+  return { ratings, averageRating, getUserRating: () => userRating, userRating, postRating };
 };
